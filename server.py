@@ -50,13 +50,56 @@ Your AI drives the ring by writing tiny files into ./state/ :
   state/wave.json  {"samples": [0..1 x 64], "ts": <unix time>}
 Missing files are fine — the ring just idles.
 """
+import atexit
+import base64
 import json
+import os
+import platform
+import shutil
+import subprocess
 import time
 import urllib.parse
+import urllib.request
 from http.server import SimpleHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
 
 HERE = Path(__file__).resolve().parent
+START_TIME = time.time()
+_LOGS = []
+_WEATHER_CACHE = {"ts": 0.0, "data": None}
+
+
+def add_log(kind, msg):
+    """Append an entry to the rolling in-memory server/gesture log."""
+    _LOGS.append({"ts": round(time.time(), 2), "kind": str(kind), "msg": str(msg)})
+    if len(_LOGS) > 200:
+        del _LOGS[:-200]
+
+
+DEFAULT_SETTINGS = {
+    "sound": False,
+    "volume": 0.7,
+    "autoContrast": True,
+    "theme": "dark",
+    "fontSize": 15,
+    "handedness": "both",
+    "oneHandMode": False,
+    "dwellClick": False,
+    "dwellMs": 1000,
+    "reducedMotion": False,
+    "camRes": "auto",
+    "sensitivity": 1.0,
+    "orbLayout": "ring",
+    "faceKeepOut": False,
+    "adaptiveQuality": True,
+    "gestureModules": {
+        "swipe": True,
+        "fistHold": True,
+        "palmUp": True,
+        "laserPoint": True,
+        "pinchZoom": True,
+    },
+}
 
 
 def load_config():
@@ -124,10 +167,83 @@ _STATE = b"{}"          # latest scene state: tracker POSTs, render GETs
 _CMDS = []              # queued board commands (your AI -> tracker)
 _ALLOWED = ("add_img", "add_card", "clear", "reset", "hand", "give",
             "yank", "hover", "scroll_note", "widget", "explode", "assemble",
-            "present")
+            "present", "pin_card", "unpin_card", "dismiss", "prev_page",
+            "next_page", "save_workspace", "load_workspace", "markdown",
+            "todo", "whiteboard", "compare", "video", "pdf", "iframe",
+            "media_ctrl", "logs_card", "youtube")
+
+
+def resolve_media_src(src):
+    """Resolve a media path inside the configured Props airlock, or raise ValueError."""
+    rel = str(src or "").lstrip("/")
+    if rel.startswith("media/"):
+        rel = rel[6:]
+    media = media_root()
+    target = (media / rel).resolve()
+    if media not in target.parents or not target.is_file():
+        name = Path(rel).name.lower()
+        hits = [p for p in media.rglob("*")
+                if p.is_file() and p.name.lower() == name] if name else []
+        if len(hits) != 1:
+            raise ValueError("not in the media airlock")
+        target = hits[0]
+    return "/media/" + target.relative_to(media).as_posix()
+
+
+def save_settings(patch):
+    """Validate and persist known setting keys into barehands.json."""
+    if not isinstance(patch, dict):
+        raise ValueError("settings payload must be an object")
+    raw = {}
+    cfg_path = HERE / "barehands.json"
+    if cfg_path.is_file():
+        raw = json.loads(cfg_path.read_text(encoding="utf-8"))
+    cur = dict(DEFAULT_SETTINGS)
+    cur.update(raw.get("settings") or {})
+    for k, v in patch.items():
+        if k not in DEFAULT_SETTINGS:
+            continue
+        if k in ("sound", "autoContrast", "oneHandMode", "dwellClick",
+                 "reducedMotion", "faceKeepOut", "adaptiveQuality"):
+            cur[k] = bool(v)
+        elif k == "volume":
+            cur[k] = max(0.0, min(1.0, float(v)))
+        elif k == "sensitivity":
+            cur[k] = max(0.5, min(1.5, float(v)))
+        elif k == "fontSize":
+            cur[k] = max(12, min(24, int(v)))
+        elif k == "dwellMs":
+            cur[k] = max(400, min(2500, int(v)))
+        elif k == "theme" and v in ("dark", "light"):
+            cur[k] = v
+        elif k == "handedness" and v in ("both", "right", "left"):
+            cur[k] = v
+        elif k == "camRes" and v in ("auto", "1280x720", "1920x1080", "3840x2160"):
+            cur[k] = v
+        elif k == "orbLayout" and v in ("ring", "arc", "grid", "bottom"):
+            cur[k] = v
+        elif k == "gestureModules" and isinstance(v, dict):
+            gm = dict(cur["gestureModules"])
+            for mk in gm:
+                if mk in v:
+                    gm[mk] = bool(v[mk])
+            cur["gestureModules"] = gm
+    raw["settings"] = cur
+    cfg_path.write_text(json.dumps(raw, indent=2) + "\n", encoding="utf-8")
+    CONFIG["settings"] = cur
+    return cur
 
 
 class Handler(SimpleHTTPRequestHandler):
+    extensions_map = {
+        **SimpleHTTPRequestHandler.extensions_map,
+        ".mjs": "application/javascript",
+        ".js": "application/javascript",
+        ".wasm": "application/wasm",
+        ".task": "application/octet-stream",
+        ".glb": "model/gltf-binary",
+        ".gltf": "model/gltf+json",
+    }
     def translate_path(self, path):
         """Serve /media/* from the configured Props folder, not blindly from ./media.
 
@@ -189,43 +305,261 @@ class Handler(SimpleHTTPRequestHandler):
         if self.path == "/cmd":
             try:
                 cmd = json.loads(body)
-                assert cmd.get("a") in _ALLOWED
-                if cmd["a"] in ("add_img", "hand", "give", "present") and cmd.get("src"):
-                    # THE AIRLOCK: only files really inside ./media/ ever
-                    # stage — subfolders allowed, escapes 400. If the
-                    # exact path misses, a UNIQUE basename match anywhere
-                    # inside the airlock self-heals a wrong-folder guess;
-                    # zero or many matches still 400.
-                    rel = str(cmd.get("src", "")).lstrip("/")
-                    if rel.startswith("media/"):
-                        rel = rel[6:]
-                    media = media_root()
-                    target = (media / rel).resolve()
-                    if media not in target.parents or not target.is_file():
-                        name = Path(rel).name.lower()
-                        hits = [p for p in media.rglob("*")
-                                if p.is_file()
-                                and p.name.lower() == name] if name else []
-                        if len(hits) != 1:
-                            raise ValueError("not in the media airlock")
-                        target = hits[0]
-                    cmd["src"] = "/media/" + target.relative_to(media).as_posix()
+                assert isinstance(cmd, dict) and cmd.get("a") in _ALLOWED
+                if cmd["a"] in ("add_img", "hand", "give", "present",
+                                "video", "pdf", "compare") and cmd.get("src"):
+                    cmd["src"] = resolve_media_src(cmd["src"])
+                if cmd["a"] == "compare" and cmd.get("src2"):
+                    cmd["src2"] = resolve_media_src(cmd["src2"])
+                if cmd["a"] == "iframe":
+                    url = str(cmd.get("url", ""))
+                    allowed = CONFIG.get("allowed_urls") or []
+                    if not any(url.startswith(p) for p in allowed):
+                        raise ValueError("URL not in allowed_urls")
                 _CMDS.append(cmd)
+                self.send_response(204)
+            except Exception as e:
+                add_log("cmd_err", str(e))
+                self.send_response(400)
+            self.end_headers()
+            return
+        if self.path == "/settings":
+            try:
+                saved = save_settings(json.loads(body))
+                self._json(saved)
+            except Exception as e:
+                self._json({"error": str(e)}, 400)
+            return
+        if self.path == "/profile":
+            try:
+                prof = json.loads(body)
+                assert isinstance(prof, dict)
+                (HERE / "state").mkdir(exist_ok=True)
+                (HERE / "state" / "profile.json").write_text(
+                    json.dumps(prof, indent=2) + "\n", encoding="utf-8")
+                add_log("profile", "Saved calibrated gesture profile")
+                self._json({"ok": True})
+            except Exception as e:
+                self._json({"error": str(e)}, 400)
+            return
+        if self.path == "/workspaces":
+            try:
+                ws = json.loads(body)
+                assert isinstance(ws, dict) and ws.get("name")
+                ws_file = HERE / "state" / "workspaces.json"
+                all_ws = json.loads(ws_file.read_text(encoding="utf-8")) if ws_file.is_file() else {}
+                all_ws[str(ws["name"])[:48]] = ws.get("items") or []
+                (HERE / "state").mkdir(exist_ok=True)
+                ws_file.write_text(json.dumps(all_ws, indent=2) + "\n", encoding="utf-8")
+                self._json({"ok": True, "names": list(all_ws.keys())})
+            except Exception as e:
+                self._json({"error": str(e)}, 400)
+            return
+        if self.path == "/logs":
+            try:
+                entry = json.loads(body)
+                add_log(entry.get("kind", "client"), entry.get("msg", ""))
                 self.send_response(204)
             except Exception:
                 self.send_response(400)
             self.end_headers()
             return
+        if self.path == "/run":
+            try:
+                if not CONFIG.get("allow_run"):
+                    raise PermissionError("allow_run is disabled in barehands.json")
+                req = json.loads(body)
+                cmd_str = str(req.get("command", ""))
+                allowed = CONFIG.get("allowed_commands") or []
+                if cmd_str not in allowed:
+                    raise PermissionError("command not in allowed_commands")
+                if cmd_str.startswith(("http://", "https://")):
+                    urllib.request.urlopen(cmd_str, timeout=5).read()
+                else:
+                    subprocess.Popen(cmd_str, shell=True, cwd=str(HERE))
+                add_log("run", f"Executed: {cmd_str}")
+                self._json({"ok": True})
+            except Exception as e:
+                add_log("run_err", str(e))
+                self._json({"error": str(e)}, 403)
+            return
+        if self.path == "/save_drawing":
+            try:
+                req = json.loads(body)
+                data_url = str(req.get("dataUrl", ""))
+                if not data_url.startswith("data:image/png;base64,"):
+                    raise ValueError("expected PNG data URL")
+                raw_png = base64.b64decode(data_url.split(",", 1)[1])
+                misc_dir = (media_root() / "misc").resolve()
+                misc_dir.mkdir(parents=True, exist_ok=True)
+                fname = f"drawing-{int(time.time())}.png"
+                (misc_dir / fname).write_bytes(raw_png)
+                self._json({"ok": True, "src": f"/media/misc/{fname}"})
+            except Exception as e:
+                self._json({"error": str(e)}, 400)
+            return
+        if self.path == "/wave":
+            try:
+                w = json.loads(body)
+                samples = [max(0.0, min(1.0, float(x))) for x in (w.get("samples") or [])[:64]]
+                s_dir = HERE / "state"
+                s_dir.mkdir(exist_ok=True)
+                (s_dir / "state").write_text("speaking\n" if samples else "idle\n", encoding="utf-8")
+                if samples:
+                    (s_dir / "wave.json").write_text(
+                        json.dumps({"samples": samples, "ts": time.time()}), encoding="utf-8")
+                self.send_response(204)
+            except Exception:
+                self.send_response(400)
+            self.end_headers()
+            return
+        if self.path == "/media_key":
+            try:
+                req = json.loads(body)
+                key = str(req.get("key", ""))
+                vk_map = {"play_pause": 0xB3, "next": 0xB0, "prev": 0xB1, "vol_up": 0xAF, "vol_down": 0xAE}
+                if key not in vk_map:
+                    raise ValueError("unknown media key")
+                if os.name == "nt":
+                    vk = vk_map[key]
+                    ps = (
+                        "Add-Type -TypeDefinition 'using System;using System.Runtime.InteropServices;"
+                        "public class K{[DllImport(\"user32.dll\")]public static extern void keybd_event(byte b,byte s,int f,int e);}';"
+                        f"[K]::keybd_event({vk},0,0,0);[K]::keybd_event({vk},0,2,0)"
+                    )
+                    subprocess.Popen(["powershell", "-NoProfile", "-Command", ps],
+                                     stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
+                self._json({"ok": True, "key": key})
+            except Exception as e:
+                self._json({"error": str(e)}, 400)
+            return
+        if self.path in ("/jarvis/ask", "/jarvis/stop"):
+            sub = self.path[len("/jarvis"):]
+            try:
+                req = urllib.request.Request(
+                    f"http://127.0.0.1:8795{sub}",
+                    data=body,
+                    headers={"Content-Type": "application/json"},
+                    method="POST",
+                )
+                with urllib.request.urlopen(req, timeout=10) as r:
+                    out = r.read()
+                    self.send_response(r.status)
+                    self.send_header("Content-Type", "application/json")
+                    self.send_header("Content-Length", str(len(out)))
+                    self.end_headers()
+                    self.wfile.write(out)
+            except Exception as e:
+                self._json({"error": f"jarvis bridge unreachable: {e}"}, 502)
+            return
+        if self.path == "/todo":
+            try:
+                req = json.loads(body)
+                rel = str(req.get("file", ""))
+                idx, _, sub = rel.partition("/")
+                root = orb_root(idx)
+                target = (root / sub).resolve() if root else None
+                if not root or root not in target.parents or target.suffix not in (".md", ".json"):
+                    raise ValueError("invalid todo file path")
+                target.write_text(str(req.get("content", "")), encoding="utf-8")
+                self._json({"ok": True})
+            except Exception as e:
+                self._json({"error": str(e)}, 400)
+            return
         self.send_response(404)
         self.end_headers()
 
     def do_GET(self):
+        if self.path == "/stream":
+            self.send_response(200)
+            self.send_header("Content-Type", "text/event-stream")
+            self.send_header("Cache-Control", "no-store")
+            self.send_header("Connection", "keep-alive")
+            self.end_headers()
+            try:
+                last_sent = None
+                for _ in range(300):
+                    if _STATE != last_sent:
+                        last_sent = _STATE
+                        self.wfile.write(b"data: " + _STATE + b"\n\n")
+                        self.wfile.flush()
+                    time.sleep(0.03)
+            except Exception:
+                pass
+            return
+        if self.path == "/jarvis/status":
+            try:
+                with urllib.request.urlopen("http://127.0.0.1:8795/status", timeout=3) as r:
+                    out = r.read()
+                    self.send_response(r.status)
+                    self.send_header("Content-Type", "application/json")
+                    self.send_header("Content-Length", str(len(out)))
+                    self.end_headers()
+                    self.wfile.write(out)
+            except Exception as e:
+                self._json({"ready": False, "error": str(e)})
+            return
         if self.path == "/config":
             # the page builds its ring name + orb bloom from this
+            s = dict(DEFAULT_SETTINGS)
+            s.update(CONFIG.get("settings") or {})
             self._json({"name": CONFIG.get("name", "Assistant"),
                         "orbs": [{"title": o.get("title", "?"),
                                   "kind": o.get("kind", "notes")}
-                                 for o in CONFIG["orbs"]]})
+                                 for o in CONFIG["orbs"]],
+                        "settings": s,
+                        "gestures": CONFIG.get("gestures") or {},
+                        "allow_run": bool(CONFIG.get("allow_run", False)),
+                        "allowed_urls": CONFIG.get("allowed_urls") or []})
+            return
+        if self.path == "/profile":
+            pf = HERE / "state" / "profile.json"
+            if pf.is_file():
+                try:
+                    self._json(json.loads(pf.read_text(encoding="utf-8")))
+                    return
+                except Exception:
+                    pass
+            self._json({})
+            return
+        if self.path == "/workspaces":
+            wsf = HERE / "state" / "workspaces.json"
+            if wsf.is_file():
+                try:
+                    self._json(json.loads(wsf.read_text(encoding="utf-8")))
+                    return
+                except Exception:
+                    pass
+            self._json({})
+            return
+        if self.path == "/logs":
+            self._json({"logs": _LOGS[-100:]})
+            return
+        if self.path == "/sys":
+            du = shutil.disk_usage(HERE)
+            self._json({
+                "platform": platform.system() + " " + platform.release(),
+                "python": platform.python_version(),
+                "cpus": os.cpu_count() or 1,
+                "disk_free_gb": round(du.free / (1024 ** 3), 1),
+                "disk_total_gb": round(du.total / (1024 ** 3), 1),
+                "uptime_s": int(time.time() - START_TIME),
+            })
+            return
+        if self.path == "/weather":
+            wurl = CONFIG.get("weather_url")
+            if not wurl:
+                self._json({"error": "weather_url not configured in barehands.json"}, 400)
+                return
+            if time.time() - _WEATHER_CACHE["ts"] > 600 or _WEATHER_CACHE["data"] is None:
+                try:
+                    with urllib.request.urlopen(str(wurl), timeout=5) as r:
+                        _WEATHER_CACHE["data"] = r.read().decode("utf-8", errors="replace")[:4096]
+                        _WEATHER_CACHE["ts"] = time.time()
+                except Exception as e:
+                    self._json({"error": str(e)}, 502)
+                    return
+            self._json({"ok": True, "raw": _WEATHER_CACHE["data"]})
             return
         if self.path.startswith("/tree"):
             # a notes orb's folder tree. Jailed to that orb's configured
@@ -265,7 +599,7 @@ class Handler(SimpleHTTPRequestHandler):
             # the media airlock as a browsable tree — live filesystem
             # read: drop a file in media/, reopen the orb, it's there
             EXTS = {".png", ".jpg", ".jpeg", ".webp", ".gif", ".webm",
-                    ".glb", ".gltf"}
+                    ".mp4", ".pdf", ".glb", ".gltf"}
             mroot = media_root()
 
             def walkm(d):
@@ -383,10 +717,51 @@ class Handler(SimpleHTTPRequestHandler):
         self.wfile.write(body)
 
 
+    def do_DELETE(self):
+        if self.path == "/profile":
+            pf = HERE / "state" / "profile.json"
+            if pf.is_file():
+                pf.unlink()
+            add_log("profile", "Reset gesture profile to defaults")
+            self._json({"ok": True})
+            return
+        if self.path.startswith("/workspaces"):
+            q = urllib.parse.parse_qs(urllib.parse.urlparse(self.path).query)
+            name = (q.get("name") or [""])[0]
+            wsf = HERE / "state" / "workspaces.json"
+            if wsf.is_file() and name:
+                all_ws = json.loads(wsf.read_text(encoding="utf-8"))
+                all_ws.pop(name, None)
+                wsf.write_text(json.dumps(all_ws, indent=2) + "\n", encoding="utf-8")
+            self._json({"ok": True})
+            return
+        self.send_response(404)
+        self.end_headers()
+
+
 if __name__ == "__main__":
     (HERE / "state").mkdir(exist_ok=True)   # the ring's runtime files land here
+    bridge_js = HERE / "jarvis_bridge.mjs"
+    if bridge_js.is_file() and shutil.which("node"):
+        try:
+            _bridge = subprocess.Popen(
+                ["node", str(bridge_js)],
+                cwd=str(HERE),
+                stdout=subprocess.DEVNULL,
+                stderr=subprocess.DEVNULL,
+            )
+            atexit.register(lambda: _bridge.terminate() if _bridge.poll() is None else None)
+            print("jarvis bridge: http://127.0.0.1:8795", flush=True)
+        except Exception as e:
+            print(f"jarvis bridge skipped: {e}", flush=True)
     port = int(CONFIG.get("port", 8794))
+    try:
+        httpd = ThreadingHTTPServer(("127.0.0.1", port), Handler)
+    except OSError as e:
+        print(f"\nERROR: Could not bind to 127.0.0.1:{port} ({e}).")
+        print('Another process is using that port. Change "port" in barehands.json and retry.\n')
+        raise SystemExit(1)
     print(f"barehands up: http://127.0.0.1:{port}/stage.html", flush=True)
     print("  tracker (camera): open that URL in Chrome", flush=True)
     print("  render (overlay): same URL + ?role=render", flush=True)
-    ThreadingHTTPServer(("127.0.0.1", port), Handler).serve_forever()
+    httpd.serve_forever()

@@ -36,9 +36,12 @@ SPDX-License-Identifier: AGPL-3.0-or-later
   body.ui-cyan .card h3, body.ui-cyan .panel .bar h3, body.ui-cyan .panel .close
     { color:#00e5ff; border-color:rgba(0,229,255,0.6); }
   body.ui-cyan .scroll .h { color:#00e5ff; }
-  #toast { position:absolute; top:14px; right:14px; z-index:998; display:none;
-           background:rgba(0,0,0,0.7); color:#8ff0e4; padding:8px 14px;
-           border-radius:8px; font:13px "SF Mono",Menlo,monospace; }
+  #toast { position:absolute; top:16px; right:16px; z-index:998; display:none;
+           background:rgba(6,20,18,0.72); color:#a8fff3; padding:9px 16px;
+           border:1px solid rgba(140,240,225,0.35); border-radius:12px;
+           backdrop-filter:blur(12px); -webkit-backdrop-filter:blur(12px);
+           box-shadow:0 8px 28px rgba(0,0,0,0.45), inset 0 1px 0 rgba(210,255,248,0.25);
+           font:13px "SF Mono",Menlo,monospace; }
   /* the squeeze-hold charge glow, visible on the TRACKER too (the render
      page has its own on-air rule): pinch + hold still = charge = open/close */
   .card, .panel { --ch:0; }
@@ -74,14 +77,57 @@ SPDX-License-Identifier: AGPL-3.0-or-later
      low-alpha smoked fills you genuinely see through, one luminous
      edge, a specular kiss on top. No wireframe chrome; restraint IS
      the aesthetic. Readability rides halo text, not slab fills. */
-  .card { position:absolute; width:480px; padding:22px 24px; border-radius:16px;
-          background:linear-gradient(168deg, rgba(70,140,130,0.30), rgba(18,48,44,0.18));
-          border:1.5px solid rgba(140,240,225,0.55);
-          box-shadow:0 10px 44px rgba(0,0,0,0.40), 0 0 26px rgba(111,229,214,0.14),
-                     inset 0 1px 0 rgba(210,255,248,0.55),
+  .card { position:absolute; width:480px; padding:22px 24px; border-radius:18px;
+          background:linear-gradient(168deg, rgba(70,140,130,0.22), rgba(18,48,44,0.12));
+          border:1.5px solid rgba(155,245,232,0.52);
+          box-shadow:0 10px 44px rgba(0,0,0,0.36), 0 0 26px rgba(111,229,214,0.14),
+                     inset 0 1px 0 rgba(225,255,250,0.55),
                      inset 0 -14px 30px rgba(111,229,214,0.05);
           color:#ecfffa; user-select:none; will-change:transform;
-          transform-origin:center center; }
+          transform-origin:center center; transition:border-color 0.15s, box-shadow 0.18s; }
+  .card.hovered, .panel.hovered { border-color:rgba(170,255,244,0.85);
+          box-shadow:0 12px 48px rgba(0,0,0,0.42), 0 0 34px rgba(111,229,214,0.28),
+                     inset 0 1px 0 rgba(225,255,250,0.65); }
+  .card.throwing, .panel.throwing { box-shadow:0 14px 56px rgba(0,0,0,0.45), 0 0 48px rgba(140,255,240,0.55); }
+  .card.pinned, .panel.pinned { border-color:#ffd166;
+          box-shadow:0 12px 48px rgba(0,0,0,0.45), 0 0 34px rgba(255,209,102,0.35); }
+  body.bright-bg:not(.on-air):not(.keybg) .card:not(.ringcard):not(.fxcard):not(.modelcard),
+  body.bright-bg:not(.on-air):not(.keybg) .panel {
+          background:linear-gradient(168deg, rgba(12,34,32,0.58), rgba(6,20,18,0.48)); }
+  body.bright-bg:not(.on-air):not(.keybg) .card p,
+  body.bright-bg:not(.on-air):not(.keybg) .panel .scroll {
+          text-shadow:0 1px 4px rgba(0,0,0,0.95), 0 0 10px rgba(0,0,0,0.85); }
+  body.theme-light:not(.on-air):not(.keybg) .card:not(.ringcard):not(.fxcard):not(.modelcard),
+  body.theme-light:not(.on-air):not(.keybg) .panel {
+          background:linear-gradient(168deg, rgba(240,255,252,0.58), rgba(210,242,236,0.44));
+          border-color:rgba(20,120,108,0.55); color:#072622; }
+  body.theme-light:not(.on-air):not(.keybg) .card h3,
+  body.theme-light:not(.on-air):not(.keybg) .panel .bar h3,
+  body.theme-light:not(.on-air):not(.keybg) .brow.dir .btxt,
+  body.theme-light:not(.on-air):not(.keybg) .brow .bico { color:#0a6e63; }
+  body.theme-light:not(.on-air):not(.keybg) .card p,
+  body.theme-light:not(.on-air):not(.keybg) .panel .scroll,
+  body.theme-light:not(.on-air):not(.keybg) .brow .btxt {
+          color:#092a25; text-shadow:0 1px 2px rgba(255,255,255,0.65); }
+  body.holo-view::before { content:""; position:fixed; inset:0; z-index:995; pointer-events:none;
+          background:repeating-linear-gradient(0deg, rgba(0,229,255,0.04) 0px, rgba(0,229,255,0.04) 1px, transparent 1px, transparent 4px);
+          mix-blend-mode:screen; }
+  body.holo-view .card:not(.ringcard):not(.fxcard):not(.modelcard),
+  body.holo-view .panel {
+          border-color:rgba(0,229,255,0.82) !important;
+          box-shadow:0 0 34px rgba(0,229,255,0.34), inset 0 0 22px rgba(0,229,255,0.16) !important; }
+  body.holo-view .card h3, body.holo-view .panel .bar h3 { color:#6bf2ff; text-shadow:0 0 12px rgba(0,229,255,0.85); }
+  body.holo-view .card.modelcard canvas { filter:drop-shadow(0 0 18px rgba(0,229,255,0.75)) brightness(1.18); }
+  #widget-dock { position:fixed; bottom:56px; left:50%; transform:translateX(-50%); z-index:997;
+          display:flex; gap:6px; flex-wrap:wrap; justify-content:center; max-width:94vw;
+          background:rgba(6,20,18,0.55); border:1px solid rgba(140,240,225,0.28);
+          border-radius:999px; padding:5px 10px; box-shadow:0 6px 24px rgba(0,0,0,0.35); }
+  #widget-dock button { background:rgba(111,229,214,0.12); border:1px solid rgba(140,240,225,0.35);
+          color:#c8fff6; border-radius:999px; padding:4px 10px; font:11.5px 'SF Mono',Menlo,monospace;
+          cursor:pointer; transition:background 0.15s, border-color 0.15s; }
+  #widget-dock button:hover { background:rgba(111,229,214,0.28); border-color:#8ff0e4; }
+  #widget-dock button.on { background:rgba(0,229,255,0.28); border-color:#00e5ff; color:#fff; box-shadow:0 0 12px rgba(0,229,255,0.45); }
+  body.overlay #widget-dock, body.greenkey #widget-dock { display:none; }
   body.keybg .card, body.keybg .panel { backdrop-filter:none;
           background:rgba(30,70,64,0.97); }
   .card h3 { margin:0 0 8px; font-size:19px; letter-spacing:0.08em; color:#8ff0e4;
@@ -101,9 +147,12 @@ SPDX-License-Identifier: AGPL-3.0-or-later
   body.on-air .card.ringcard.grabbed canvas { filter:none; }
   .card.orb { width:150px; height:150px; border-radius:50%; padding:0;
       display:flex; flex-direction:column; align-items:center;
-      justify-content:center; text-align:center; gap:2px; }
-  .card.orb h3 { margin:0; font-size:16px; }
-  .card.orb p { font-size:11.5px; color:#a8d8cf; margin:0; }
+      justify-content:center; text-align:center; gap:3px;
+      background:radial-gradient(circle at 32% 28%, rgba(190,255,245,0.28), rgba(26,72,66,0.36) 66%, rgba(10,32,29,0.50));
+      box-shadow:0 10px 36px rgba(0,0,0,0.45), 0 0 28px rgba(111,229,214,0.22),
+                 inset 0 1.5px 0 rgba(230,255,250,0.65); }
+  .card.orb h3 { margin:0; font-size:15.5px; letter-spacing:0.1em; }
+  .card.orb p { font-size:11.5px; color:#b8ebe2; margin:0; opacity:0.9; }
   .card.imgcard { padding:6px; width:auto; overflow:hidden;
       border-color:rgba(111,229,214,0.5);
       box-shadow:0 8px 40px rgba(0,0,0,0.55), 0 0 30px rgba(111,229,214,0.20),
@@ -173,10 +222,12 @@ SPDX-License-Identifier: AGPL-3.0-or-later
      indented file tree; folders unfold IN PLACE; rows are fat tap
      zones. */
   .panel.browser { width:560px; height:720px; }
-  .brow { display:flex; align-items:center; gap:12px; min-height:68px;
-          border-bottom:1px solid rgba(111,229,214,0.12); font-size:18px; }
+  .brow { display:flex; align-items:center; gap:12px; min-height:68px; padding:0 8px;
+          border-radius:10px;
+          border-bottom:1px solid rgba(111,229,214,0.12); font-size:17.5px; }
+  .brow.dir { background:rgba(111,229,214,0.045); }
   .brow .bico { color:#8ff0e4; width:28px; text-align:center; flex:none;
-                font-size:20px; }
+                font-size:19px; opacity:0.92; }
   .brow.dir .btxt { color:#8ff0e4; font-weight:600; letter-spacing:0.02em; }
   .brow.note .btxt, .brow.prop .btxt, .brow.widget .btxt { color:#ecfffa; }
   .brow .btxt { white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
@@ -189,46 +240,61 @@ SPDX-License-Identifier: AGPL-3.0-or-later
   @keyframes rowflash {
     from { background:rgba(140,240,225,0.4); }
     to   { background:transparent; } }
-  .card p  { margin:0; font-size:17px; line-height:1.45; color:#dcf5ee; text-shadow:0 1px 3px rgba(3,18,16,0.55); }
+  .card p  { margin:0; font-size:calc(var(--note-fs, 15px) + 2px); line-height:1.45; color:#dcf5ee; text-shadow:0 1px 3px rgba(3,18,16,0.55); }
   .card p:empty { display:none; }
   .card.grabbed, .panel.grabbed { border-color:#8ff0e4;
           box-shadow:0 12px 60px rgba(0,0,0,0.7), 0 0 44px rgba(111,229,214,0.35); }
   /* v20.4: FIXED px (the 44vw×70vh of a 1920×1080 OBS canvas) so tracker
      and render wrap text identically — same content height on both sides
      makes the fractional scroll a true 1:1 (hand speed = on-air speed) */
-  .panel { position:absolute; width:845px; height:756px; border-radius:18px;
-           background:linear-gradient(172deg, rgba(52,108,100,0.36), rgba(14,40,36,0.24));
-           border:1.5px solid rgba(140,240,225,0.6); color:#ecfffa;
-           box-shadow:0 16px 70px rgba(0,0,0,0.5), 0 0 50px rgba(111,229,214,0.16),
-                      inset 0 1px 0 rgba(210,255,248,0.55);
-           display:flex; flex-direction:column; will-change:transform; }
-  .panel .bar { padding:42px 16px; border-bottom:1px solid rgba(111,229,214,0.3);   /* v3.8: THE GRIP BAR everywhere — notes + folders (grab = move, tap = close) */
+  .panel { position:absolute; width:845px; height:756px; border-radius:20px;
+           background:linear-gradient(172deg, rgba(52,112,104,0.26), rgba(12,38,34,0.16));
+           border:1.5px solid rgba(155,245,232,0.58); color:#ecfffa;
+           box-shadow:0 18px 72px rgba(0,0,0,0.45), 0 0 54px rgba(111,229,214,0.16),
+                      inset 0 1px 0 rgba(225,255,250,0.55),
+                      inset 0 0 0 1px rgba(140,240,225,0.08);
+           display:flex; flex-direction:column; will-change:transform; overflow:hidden; }
+  .panel .bar { padding:38px 18px; border-bottom:1px solid rgba(111,229,214,0.26);   /* v3.8: THE GRIP BAR everywhere — notes + folders (grab = move, tap = close) */
+                background:rgba(111,229,214,0.055);
                 display:flex; justify-content:space-between; align-items:center; }
-  .panel .bar h3 { margin:0; font-size:14px; color:#8ff0e4; letter-spacing:0.08em;
+  .panel .bar h3 { margin:0; font-size:14px; color:#9ff7eb; letter-spacing:0.1em;
                    font-family:"SF Mono",Menlo,monospace; text-transform:uppercase; }
-  .panel .close { width:30px; height:30px; border-radius:50%; text-align:center;
-                  line-height:28px; border:1.5px solid rgba(111,229,214,0.65);
-                  color:#8ff0e4; font-size:15px; }
-  .panel .body { flex:1; overflow:hidden; padding:14px 20px; }
-  .panel .scroll { transition:none; font-size:14.5px; line-height:1.5; color:#dcf5ee; text-shadow:0 1px 3px rgba(3,18,16,0.55);
-                   white-space:pre-wrap; font-family:-apple-system,sans-serif; }
+  .panel .close { width:32px; height:32px; border-radius:50%; text-align:center;
+                  line-height:30px; border:1.5px solid rgba(140,240,225,0.6);
+                  background:rgba(111,229,214,0.08);
+                  color:#9ff7eb; font-size:15px; }
+  .panel .body { flex:1; overflow:hidden; padding:16px 22px; }
+  .panel .scroll { transition:none; font-size:var(--note-fs, 15px); line-height:1.58; color:#e2faf4; text-shadow:0 1px 3px rgba(3,18,16,0.55);
+                   white-space:pre-wrap; font-family:-apple-system,"Segoe UI",sans-serif; }
   .panel .scroll b { color:#fff; } .panel .scroll .h { color:#8ff0e4; font-weight:700; }
   .cursor { position:absolute; width:28px; height:28px; margin:-14px 0 0 -14px;
-            border-radius:50%; border:2.5px solid rgba(111,229,214,0.9);
-            background:rgba(111,229,214,0.12); pointer-events:none; z-index:999; }
+            border-radius:50%; border:2px solid rgba(140,245,232,0.92);
+            background:rgba(111,229,214,0.12); pointer-events:none; z-index:999;
+            box-shadow:0 0 14px rgba(111,229,214,0.35);
+            transition:transform 0.08s ease-out, background 0.12s, box-shadow 0.12s; }
+  .cursor::after { content:""; position:absolute; top:50%; left:50%; width:4px; height:4px;
+                   margin:-2px 0 0 -2px; border-radius:50%; background:rgba(215,255,248,0.95); }
+  .cursor.hovering { border-color:#b8fff5; box-shadow:0 0 18px rgba(140,255,240,0.6); }
   .cursor.pinched { background:rgba(111,229,214,0.85); transform:scale(0.62);
-                    box-shadow:0 0 18px rgba(111,229,214,0.8); }
+                    box-shadow:0 0 22px rgba(111,229,214,0.9); }
   .cursor .dwell { position:absolute; inset:-7px; border-radius:50%;
                    background:conic-gradient(#8ff0e4 calc(var(--p)*360deg), transparent 0);
                    -webkit-mask:radial-gradient(circle, transparent 58%, black 60%);
                    opacity:0.95; }
-  #hint { position:absolute; bottom:14px; left:0; right:0; text-align:center;
-          color:rgba(230,255,240,0.7); font-size:13.5px; z-index:998;
-          text-shadow:0 1px 6px rgba(0,0,0,0.8); }
+  #hint { position:absolute; bottom:16px; left:50%; transform:translateX(-50%);
+          width:max-content; max-width:92vw; text-align:center;
+          padding:7px 18px; border-radius:999px;
+          background:rgba(6,20,18,0.58); border:1px solid rgba(140,240,225,0.24);
+          backdrop-filter:blur(12px); -webkit-backdrop-filter:blur(12px);
+          color:rgba(232,255,248,0.86); font-size:12.5px; letter-spacing:0.02em; z-index:998;
+          text-shadow:0 1px 4px rgba(0,0,0,0.65);
+          box-shadow:0 6px 24px rgba(0,0,0,0.35); }
   body.overlay #hint, body.greenkey #hint { display:none; }
-  #debug { position:absolute; top:12px; left:12px; z-index:998; display:none;
-           background:rgba(0,0,0,0.65); color:#8ff0e4; padding:10px 12px;
-           border-radius:8px; font:12px "SF Mono",Menlo,monospace; white-space:pre; }
+  #debug { position:absolute; top:14px; left:14px; z-index:998; display:none;
+           background:rgba(6,20,18,0.74); color:#9ff7eb; padding:11px 14px;
+           border:1px solid rgba(140,240,225,0.3); border-radius:12px;
+           backdrop-filter:blur(12px); -webkit-backdrop-filter:blur(12px);
+           font:12px "SF Mono",Menlo,monospace; white-space:pre; }
   /* GLASS ERA: the item layer is a real 3D SPACE — every card, panel,
      and widget can rotate in Z (hold-latch); default pose is flat.
      (The 8/11 depth-mask person-segmenter that masked this layer was
@@ -238,14 +304,15 @@ SPDX-License-Identifier: AGPL-3.0-or-later
   /* (an earlier whole-screen voice-pulse border was removed —
      THE RING is the assistant's presence now.) */
   #boot { position:absolute; inset:0; display:flex; align-items:center;
-          justify-content:center; color:#8ff0e4; text-align:center;
-          font:16px "SF Mono",Menlo,monospace; z-index:1000; background:#000;
-          flex-direction:column; gap:12px; }
+          justify-content:center; color:#9ff7eb; text-align:center;
+          font:16px "SF Mono",Menlo,monospace; z-index:1000;
+          background:radial-gradient(circle at 50% 45%, #07221f 0%, #020908 65%, #000 100%);
+          flex-direction:column; gap:14px; letter-spacing:0.04em; }
 </style>
 <script type="importmap">
 { "imports": {
-  "three": "https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js",
-  "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/" } }
+  "three": "/vendor/three/three.module.js",
+  "three/addons/": "/vendor/three/addons/" } }
 </script>
 </head>
 <body>
@@ -287,11 +354,57 @@ setTimeout(function () {
 <div id="boot">BAREHANDS<br><span style="color:#a8d8cf;font-size:12px;letter-spacing:0.22em">by jaredrhod</span><br><span style="color:#a8d8cf;font-size:13px">loading hand tracker… allow the camera when asked</span></div>
 <div id="hint">tap the RING = orbs · tap an orb = its tree · TAP a card = open · pinch-drag = move · hold still ~1s = 3D rotate · two hands = scale · TAP an open item = close · CLAP (palms together, fingers up) = ring center-stage · CLAW: flash open, claw, aim, hold the strain 2s, SNAP = force pull · empty pinch dragged sideways = explode scrub · R respawn / C camera / D debug</div>
 <div id="debug"></div>
+<div id="logview" style="position:absolute;top:14px;left:340px;z-index:998;display:none;max-width:460px;max-height:300px;overflow:auto;background:rgba(6,20,18,0.86);color:#9ff7eb;padding:10px 14px;border:1px solid rgba(140,240,225,0.35);border-radius:12px;font:11.5px/1.45 'SF Mono',Menlo,monospace;white-space:pre-wrap"></div>
 <div id="toast"></div>
+<div id="jarvis-bar" style="position:fixed;top:14px;left:50%;transform:translateX(-50%);z-index:997;display:flex;align-items:center;gap:6px;background:rgba(6,20,18,0.52);border:1px solid rgba(140,240,225,0.28);border-radius:999px;padding:5px 10px;box-shadow:0 6px 24px rgba(0,0,0,0.35)">
+  <span id="j-dot" style="width:8px;height:8px;border-radius:50%;background:#6fe5d6;box-shadow:0 0 8px #6fe5d6"></span>
+  <input id="j-in" placeholder="Ask JARVIS… (J)" style="width:240px;background:transparent;border:none;outline:none;color:#ecfffa;font:13px -apple-system,sans-serif">
+  <button id="j-mic" title="Voice input" style="background:rgba(111,229,214,0.14);border:1px solid rgba(140,240,225,0.4);color:#9ff7eb;border-radius:999px;padding:3px 9px;font:12px 'SF Mono',Menlo,monospace;cursor:pointer">Mic</button>
+  <button id="j-tts" title="Toggle voice reply" style="background:rgba(111,229,214,0.08);border:1px solid rgba(140,240,225,0.3);color:#9ff7eb;border-radius:999px;padding:3px 8px;font:12px 'SF Mono',Menlo,monospace;cursor:pointer">TTS:Off</button>
+  <button id="j-send" style="background:rgba(111,229,214,0.22);border:1px solid rgba(140,240,225,0.5);color:#ecfffa;border-radius:999px;padding:3px 10px;font:12px 'SF Mono',Menlo,monospace;cursor:pointer">Ask</button>
+</div>
+<div id="widget-dock">
+  <button data-act="youtube">Play YouTube</button>
+  <button data-act="holo_model">3D Holo</button>
+  <button data-act="holo_view" id="btn-holoview">Hologram View</button>
+  <button data-act="clock">Clock</button>
+  <button data-act="timer">Timer</button>
+  <button data-act="sys">System</button>
+  <button data-act="media">Media</button>
+  <button data-act="whiteboard">Whiteboard</button>
+  <button data-act="logs">Logs</button>
+</div>
+<div id="laser-dot" style="display:none;position:fixed;width:16px;height:16px;margin:-8px 0 0 -8px;border-radius:50%;background:radial-gradient(circle,#fff 20%,#ff4d6d 60%,transparent 100%);box-shadow:0 0 18px #ff4d6d,0 0 36px rgba(255,77,109,0.7);pointer-events:none;z-index:1001"></div>
+<div id="settings-modal" style="display:none;position:fixed;inset:0;z-index:1005;background:rgba(2,10,9,0.68);align-items:center;justify-content:center">
+  <div style="width:min(540px,92vw);max-height:86vh;overflow:auto;background:rgba(8,28,25,0.92);border:1.5px solid rgba(140,240,225,0.55);border-radius:18px;padding:20px 24px;color:#ecfffa;font:13.5px/1.5 -apple-system,sans-serif;box-shadow:0 20px 70px rgba(0,0,0,0.65)">
+    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:14px">
+      <b style="font:15px 'SF Mono',Menlo,monospace;letter-spacing:.1em;color:#8ff0e4">BAREHANDS SETTINGS (S)</b>
+      <button id="set-close" style="background:none;border:1px solid rgba(140,240,225,0.5);color:#8ff0e4;border-radius:999px;padding:4px 12px;cursor:pointer">Close</button>
+    </div>
+    <div id="set-body" style="display:grid;grid-template-columns:1fr 1fr;gap:10px 16px"></div>
+    <div style="margin-top:16px;padding-top:12px;border-top:1px solid rgba(111,229,214,0.2);display:flex;gap:8px;flex-wrap:wrap;align-items:center">
+      <input id="ws-name" placeholder="workspace name" style="flex:1;min-width:140px;background:rgba(0,0,0,0.35);border:1px solid rgba(140,240,225,0.4);color:#ecfffa;padding:6px 10px;border-radius:8px">
+      <button id="ws-save" style="background:rgba(111,229,214,0.18);border:1px solid #8ff0e4;color:#ecfffa;padding:6px 12px;border-radius:8px;cursor:pointer">Save Workspace</button>
+      <select id="ws-list" style="background:rgba(0,0,0,0.35);border:1px solid rgba(140,240,225,0.4);color:#ecfffa;padding:6px 8px;border-radius:8px"></select>
+      <button id="ws-load" style="background:rgba(111,229,214,0.18);border:1px solid #8ff0e4;color:#ecfffa;padding:6px 12px;border-radius:8px;cursor:pointer">Load</button>
+    </div>
+  </div>
+</div>
+<div id="calib-modal" style="display:none;position:fixed;top:18px;left:50%;transform:translateX(-50%);z-index:1006;width:min(480px,92vw);background:rgba(8,28,25,0.9);border:1.5px solid rgba(140,240,225,0.6);border-radius:16px;padding:16px 20px;color:#ecfffa;font:13.5px/1.5 'SF Mono',Menlo,monospace;text-align:center;box-shadow:0 16px 56px rgba(0,0,0,0.65)">
+  <div id="calib-title" style="font-size:15px;color:#8ff0e4;letter-spacing:.1em;margin-bottom:6px">GESTURE CALIBRATION</div>
+  <div id="calib-desc" style="font-family:-apple-system,sans-serif;color:#d6f5ee;margin-bottom:10px"></div>
+  <div style="height:6px;background:rgba(255,255,255,0.12);border-radius:999px;overflow:hidden;margin-bottom:10px">
+    <div id="calib-bar" style="height:100%;width:0%;background:#8ff0e4;transition:width 0.1s"></div>
+  </div>
+  <div style="display:flex;gap:8px;justify-content:center">
+    <button id="calib-reset" style="background:rgba(255,120,120,0.16);border:1px solid rgba(255,140,140,0.55);color:#ffd0d0;padding:5px 12px;border-radius:999px;cursor:pointer;font-size:12px">Reset to Defaults</button>
+    <button id="calib-cancel" style="background:none;border:1px solid rgba(140,240,225,0.45);color:#8ff0e4;padding:5px 12px;border-radius:999px;cursor:pointer;font-size:12px">Cancel</button>
+  </div>
+</div>
 
 <script type="module">
-import { HandLandmarker, FilesetResolver } from
-  "https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@0.10.14/vision_bundle.mjs";
+const { HandLandmarker, FilesetResolver } = await import("/vendor/mediapipe/vision_bundle.mjs")
+  .catch(() => import("https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@0.10.14/vision_bundle.mjs"));
 
 // modes: ?mode=mirror (default, self-view) | overlay (transparent — OBS
 // browser sources can't open cameras reliably on macOS, kept for browsers
@@ -359,7 +472,32 @@ function makeCard(def) {
 // Chrome arms audio on the first user gesture (any key/click).
 // foley ships OFF by default (a field call: the sounds read as noise
 // on camera). The engine stays; &sound=1 turns it on.
-const SOUND = Q.get("sound") === "1";
+const CFG = {
+  name: "Assistant",
+  orbs: [],
+  sound: Q.get("sound") === "1",
+  volume: 0.7,
+  autoContrast: true,
+  theme: "dark",
+  fontSize: 15,
+  handedness: "both",
+  oneHandMode: false,
+  dwellClick: false,
+  dwellMs: 1000,
+  reducedMotion: false,
+  camRes: "auto",
+  sensitivity: 1.0,
+  orbLayout: "ring",
+  faceKeepOut: false,
+  adaptiveQuality: true,
+  gestureModules: { swipe: true, fistHold: true, palmUp: true, laserPoint: true, pinchZoom: true },
+  gestures: {}
+};
+function applyCfgVisuals() {
+  document.documentElement.style.setProperty("--note-fs", (CFG.fontSize || 15) + "px");
+  document.body.classList.toggle("theme-light", CFG.theme === "light");
+  if (CFG.theme === "light") document.body.classList.remove("bright-bg");
+}
 let AC = null;
 function _ac() {
   if (!AC) { try { AC = new (window.AudioContext || webkitAudioContext)(); } catch (e) {} }
@@ -369,7 +507,7 @@ function _ac() {
 addEventListener("keydown", _ac); addEventListener("click", _ac);
 
 function _noise(dur, fLo, fHi, gain, sweepTo) {
-  if (!SOUND) return;
+  if (!CFG.sound || CFG.volume <= 0) return;
   const ac = _ac(); if (!ac || ac.state !== "running") return;
   const n = ac.sampleRate * dur, buf = ac.createBuffer(1, n, ac.sampleRate);
   const d = buf.getChannelData(0);
@@ -379,20 +517,20 @@ function _noise(dur, fLo, fHi, gain, sweepTo) {
   bp.frequency.setValueAtTime((fLo + fHi) / 2, ac.currentTime);
   if (sweepTo) bp.frequency.exponentialRampToValueAtTime(sweepTo, ac.currentTime + dur);
   const g = ac.createGain();
-  g.gain.setValueAtTime(gain, ac.currentTime);
+  g.gain.setValueAtTime(Math.max(0.002, gain * CFG.volume), ac.currentTime);
   g.gain.exponentialRampToValueAtTime(0.001, ac.currentTime + dur);
   src.connect(bp); bp.connect(g); g.connect(ac.destination);
   src.start(); src.stop(ac.currentTime + dur);
 }
 function _tone(freq, dur, gain = 0.08, type = "sine", sweepTo = 0, delay = 0) {
-  if (!SOUND) return;
+  if (!CFG.sound || CFG.volume <= 0) return;
   const ac = _ac(); if (!ac || ac.state !== "running") return;
   const t0 = ac.currentTime + delay;
   const o = ac.createOscillator(); o.type = type;
   o.frequency.setValueAtTime(freq, t0);
   if (sweepTo) o.frequency.exponentialRampToValueAtTime(sweepTo, t0 + dur);
   const g = ac.createGain();
-  g.gain.setValueAtTime(gain, t0);
+  g.gain.setValueAtTime(Math.max(0.002, gain * CFG.volume), t0);
   g.gain.exponentialRampToValueAtTime(0.001, t0 + dur);
   o.connect(g); g.connect(ac.destination);
   o.start(t0); o.stop(t0 + dur);
@@ -1167,15 +1305,224 @@ function give(c) {
   if (ci != null) c.anim = { k: "give", t: 0, ci: +ci };
 }
 
+function renderMarkdown(md) {
+  const esc = s => String(s).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
+  let html = "", inCode = false, codeBuf = [];
+  const lines = String(md || "").split(/\r?\n/);
+  for (let i = 0; i < lines.length; i++) {
+    const ln = lines[i];
+    if (ln.startsWith("```")) {
+      if (!inCode) { inCode = true; codeBuf = []; }
+      else {
+        inCode = false;
+        const highlighted = esc(codeBuf.join("\n"))
+          .replace(/\b(const|let|var|function|return|if|else|for|while|import|from|def|class|async|await)\b/g, '<span style="color:#ffd166">$1</span>')
+          .replace(/(".*?"|'.*?')/g, '<span style="color:#a8ff9f">$1</span>');
+        html += `<pre style="background:rgba(0,0,0,0.45);padding:10px;border-radius:8px;overflow:auto;font:12px/1.45 'SF Mono',Menlo,monospace;margin:6px 0">${highlighted}</pre>`;
+      }
+      continue;
+    }
+    if (inCode) { codeBuf.push(ln); continue; }
+    if (/^###\s+(.*)/.test(ln)) html += `<h4 style="margin:8px 0 4px;color:#8ff0e4">${esc(ln.slice(4))}</h4>`;
+    else if (/^##\s+(.*)/.test(ln)) html += `<h3 style="margin:10px 0 4px;color:#8ff0e4">${esc(ln.slice(3))}</h3>`;
+    else if (/^#\s+(.*)/.test(ln)) html += `<h2 style="margin:10px 0 6px;color:#9ff7eb">${esc(ln.slice(2))}</h2>`;
+    else if (/^[-*]\s+(.*)/.test(ln)) html += `<div style="padding-left:14px">• ${esc(ln.slice(2))}</div>`;
+    else if (/^\|(.+)\|$/.test(ln)) {
+      if (!/^\|[\s:-]+\|$/.test(ln)) {
+        const cells = ln.slice(1, -1).split("|").map(x => `<td style="padding:3px 8px;border:1px solid rgba(140,240,225,0.22)">${esc(x.trim())}</td>`).join("");
+        html += `<table style="border-collapse:collapse;margin:2px 0;font-size:13px"><tr>${cells}</tr></table>`;
+      }
+    } else {
+      let t = esc(ln).replace(/\*\*(.+?)\*\*/g, "<b>$1</b>").replace(/`([^`]+)`/g, '<code style="background:rgba(0,0,0,0.35);padding:1px 5px;border-radius:4px">$1</code>')
+        .replace(/\[([^\]]+)\]\((https?:\/\/[^\)]+)\)/g, '<a href="$2" target="_blank" rel="noopener" style="color:#8ff0e4">$1</a>');
+      html += `<div>${t || "&nbsp;"}</div>`;
+    }
+  }
+  return html;
+}
+
+function makeRichCard(c) {
+  const it = makeCard({ title: c.title || c.a.toUpperCase(), body: "" });
+  const body = document.createElement("div");
+  body.style.cssText = "margin-top:8px;font-size:14px;line-height:1.5";
+  it.el.appendChild(body);
+  it.x = (typeof c.x === "number" ? c.x : 0.5) * innerWidth;
+  it.y = (typeof c.y === "number" ? c.y : 0.42) * innerHeight;
+  if (c.a === "markdown") {
+    body.innerHTML = renderMarkdown(c.body || "");
+  } else if (c.a === "widget") {
+    const w = c.w || "clock";
+    it.el.querySelector("h3").textContent = (c.title || w).toUpperCase();
+    if (w === "clock") {
+      const tick = () => { if (!it.el.isConnected) return; body.innerHTML = `<div style="font:34px 'SF Mono',Menlo,monospace;color:#9ff7eb">${new Date().toLocaleTimeString()}</div><div style="opacity:.75">${new Date().toDateString()}</div>`; setTimeout(tick, 1000); };
+      tick();
+    } else if (w === "timer") {
+      let sec = +(c.seconds || 60), run = true;
+      body.innerHTML = `<div class="tm" style="font:32px 'SF Mono',Menlo,monospace;color:#ffd166"></div><div style="margin-top:6px;display:flex;gap:8px"><button class="tp" style="background:rgba(111,229,214,0.18);border:1px solid #8ff0e4;color:#ecfffa;padding:4px 10px;border-radius:8px;cursor:pointer">Pause/Resume</button></div>`;
+      body.querySelector(".tp").onclick = () => { run = !run; };
+      const tick = () => {
+        if (!it.el.isConnected) return;
+        const m = String(Math.floor(sec / 60)).padStart(2, "0"), s = String(sec % 60).padStart(2, "0");
+        body.querySelector(".tm").textContent = `${m}:${s}`;
+        if (run && sec > 0) sec--;
+        setTimeout(tick, 1000);
+      };
+      tick();
+    } else if (w === "sys") {
+      const poll = async () => {
+        if (!it.el.isConnected) return;
+        try {
+          const d = await (await fetch("/sys")).json();
+          body.innerHTML = `<div>OS: ${escT(d.platform)} · Python ${escT(d.python)}</div><div>CPUs: ${d.cpus} · Disk free: ${d.disk_free_gb}/${d.disk_total_gb} GB</div><div>Server uptime: ${d.uptime_s}s</div>`;
+        } catch (e) {}
+        setTimeout(poll, 4000);
+      };
+      poll();
+    } else if (w === "weather") {
+      fetch("/weather").then(r => r.json()).then(d => {
+        body.textContent = d.ok ? d.raw.slice(0, 300) : (d.error || "weather unavailable");
+      }).catch(() => { body.textContent = "weather fetch failed"; });
+    }
+  } else if (c.a === "todo") {
+    let list = Array.isArray(c.items) ? c.items : [{ text: "Sample task", done: false }];
+    const renderTodo = () => {
+      body.innerHTML = list.map((t, idx) => `<div data-i="${idx}" style="display:flex;align-items:center;gap:8px;padding:4px 0;cursor:pointer"><span>${t.done ? "☑" : "☐"}</span><span style="${t.done ? "text-decoration:line-through;opacity:0.6" : ""}">${escT(t.text)}</span></div>`).join("");
+      body.querySelectorAll("[data-i]").forEach(row => {
+        row.onclick = () => {
+          const ix = +row.dataset.i;
+          list[ix].done = !list[ix].done;
+          renderTodo();
+          if (c.file) {
+            const md = list.map(x => `- [${x.done ? "x" : " "}] ${x.text}`).join("\n") + "\n";
+            fetch("/todo", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ file: c.file, content: md }) }).catch(() => {});
+          }
+        };
+      });
+    };
+    renderTodo();
+  } else if (c.a === "whiteboard") {
+    it.el.style.width = "560px";
+    body.innerHTML = `<canvas width="510" height="300" style="background:rgba(0,0,0,0.35);border:1px solid rgba(140,240,225,0.35);border-radius:10px;display:block;cursor:crosshair"></canvas><div style="margin-top:8px;display:flex;gap:8px"><button class="wb-clr" style="background:none;border:1px solid #8ff0e4;color:#8ff0e4;padding:4px 10px;border-radius:8px;cursor:pointer">Clear</button><button class="wb-sav" style="background:rgba(111,229,214,0.2);border:1px solid #8ff0e4;color:#ecfffa;padding:4px 10px;border-radius:8px;cursor:pointer">Save to media/misc</button></div>`;
+    const cv = body.querySelector("canvas"), ctx = cv.getContext("2d");
+    let draw = false, airDraw = false;
+    ctx.strokeStyle = "#8ff0e4"; ctx.lineWidth = 3; ctx.lineCap = "round";
+    cv.onpointerdown = e => { draw = true; ctx.beginPath(); ctx.moveTo(e.offsetX, e.offsetY); };
+    cv.onpointermove = e => { if (draw) { ctx.lineTo(e.offsetX, e.offsetY); ctx.stroke(); } };
+    cv.onpointerup = () => { draw = false; };
+    it.wbDraw = (sx, sy, active) => {
+      if (!active) { airDraw = false; return; }
+      const r = cv.getBoundingClientRect();
+      if (sx < r.left || sx > r.right || sy < r.top || sy > r.bottom) { airDraw = false; return; }
+      const cx = (sx - r.left) * (cv.width / r.width), cy = (sy - r.top) * (cv.height / r.height);
+      if (!airDraw) { airDraw = true; ctx.beginPath(); ctx.moveTo(cx, cy); }
+      else { ctx.lineTo(cx, cy); ctx.stroke(); }
+    };
+    body.querySelector(".wb-clr").onclick = () => ctx.clearRect(0, 0, cv.width, cv.height);
+    body.querySelector(".wb-sav").onclick = async () => {
+      const r = await fetch("/save_drawing", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ dataUrl: cv.toDataURL("image/png") }) });
+      const d = await r.json();
+      toast(d.ok ? `saved: ${d.src}` : (d.error || "save failed"), 2500);
+    };
+  } else if (c.a === "media_ctrl") {
+    it.el.style.width = "380px";
+    body.innerHTML = `<div style="display:flex;gap:8px;justify-content:center;padding:8px 0">` +
+      `<button data-mk="prev" style="background:rgba(111,229,214,0.14);border:1px solid #8ff0e4;color:#ecfffa;padding:8px 14px;border-radius:10px;cursor:pointer">Prev</button>` +
+      `<button data-mk="play_pause" style="background:rgba(111,229,214,0.24);border:1px solid #8ff0e4;color:#ecfffa;padding:8px 16px;border-radius:10px;cursor:pointer">Play / Pause</button>` +
+      `<button data-mk="next" style="background:rgba(111,229,214,0.14);border:1px solid #8ff0e4;color:#ecfffa;padding:8px 14px;border-radius:10px;cursor:pointer">Next</button>` +
+      `</div>`;
+    body.querySelectorAll("[data-mk]").forEach(btn => {
+      btn.onclick = () => fetch("/media_key", {
+        method: "POST", headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ key: btn.dataset.mk })
+      }).catch(() => {});
+    });
+  } else if (c.a === "youtube") {
+    it.el.style.width = "500px";
+    const extractId = s => {
+      const m = String(s || "").match(/(?:v=|youtu\.be\/|embed\/)([A-Za-z0-9_-]{11})/);
+      return m ? m[1] : "";
+    };
+    const initQ = c.url || c.query || "lofi hip hop radio";
+    body.innerHTML = `<div style="display:flex;gap:6px;margin-bottom:8px">` +
+      `<input class="yt-in" value="${escT(initQ)}" placeholder="Paste YouTube URL or search…" style="flex:1;background:rgba(0,0,0,0.4);border:1px solid rgba(140,240,225,0.4);color:#ecfffa;padding:5px 9px;border-radius:8px;font:12.5px -apple-system,sans-serif">` +
+      `<button class="yt-go" style="background:rgba(111,229,214,0.22);border:1px solid #8ff0e4;color:#ecfffa;padding:5px 11px;border-radius:8px;cursor:pointer">Play</button>` +
+      `<button class="yt-ext" style="background:none;border:1px solid rgba(140,240,225,0.4);color:#9ff7eb;padding:5px 9px;border-radius:8px;cursor:pointer">Open Tab</button>` +
+      `</div><div class="yt-box"></div>`;
+    const ytIn = body.querySelector(".yt-in"), ytBox = body.querySelector(".yt-box");
+    const loadYt = val => {
+      const vid = extractId(val);
+      const src = vid
+        ? `https://www.youtube-nocookie.com/embed/${vid}?autoplay=1`
+        : `https://www.youtube-nocookie.com/embed?listType=search&list=${encodeURIComponent(val || "lofi")}`;
+      ytBox.innerHTML = `<iframe src="${src}" allow="autoplay; encrypted-media; picture-in-picture" allowfullscreen style="width:100%;height:260px;border:none;border-radius:10px;background:#000"></iframe>`;
+    };
+    body.querySelector(".yt-go").onclick = () => loadYt(ytIn.value);
+    body.querySelector(".yt-ext").onclick = () => {
+      const vid = extractId(ytIn.value);
+      window.open(vid ? `https://www.youtube.com/watch?v=${vid}` : `https://www.youtube.com/results?search_query=${encodeURIComponent(ytIn.value)}`, "_blank", "noopener");
+    };
+    ytIn.addEventListener("keydown", e => { if (e.key === "Enter") loadYt(ytIn.value); });
+    loadYt(initQ);
+  } else if (c.a === "logs_card") {
+    it.el.style.width = "520px";
+    const pre = document.createElement("pre");
+    pre.style.cssText = "max-height:240px;overflow:auto;background:rgba(0,0,0,0.4);padding:10px;border-radius:8px;font:11.5px/1.4 'SF Mono',Menlo,monospace;margin:0;white-space:pre-wrap";
+    body.appendChild(pre);
+    const poll = async () => {
+      if (!it.el.isConnected) return;
+      try {
+        const d = await (await fetch("/logs")).json();
+        pre.textContent = (d.logs || []).slice(-20).reverse().map(x => `[${x.kind}] ${x.msg}`).join("\n") || "no logs yet";
+      } catch (e) {}
+      setTimeout(poll, 2500);
+    };
+    poll();
+  } else if (c.a === "compare" && c.src && c.src2) {
+    body.innerHTML = `<div style="position:relative;width:430px;height:260px;overflow:hidden;border-radius:10px"><img src="${escT(c.src)}" style="position:absolute;inset:0;width:100%;height:100%;object-fit:cover"><div class="cmp-top" style="position:absolute;inset:0;width:50%;overflow:hidden"><img src="${escT(c.src2)}" style="width:430px;height:260px;object-fit:cover"></div></div><input type="range" min="0" max="100" value="50" style="width:100%;margin-top:8px">`;
+    body.querySelector("input").oninput = e => { body.querySelector(".cmp-top").style.width = e.target.value + "%"; };
+  } else if (c.a === "video" && c.src) {
+    body.innerHTML = `<video src="${escT(c.src)}" controls playsinline style="width:100%;max-height:280px;border-radius:10px"></video>`;
+  } else if (c.a === "pdf" && c.src) {
+    body.innerHTML = `<iframe src="${escT(c.src)}" style="width:100%;height:340px;border:none;border-radius:10px;background:#fff"></iframe>`;
+  } else if (c.a === "iframe" && c.url) {
+    body.innerHTML = `<iframe src="${escT(c.url)}" sandbox="allow-scripts allow-same-origin" style="width:100%;height:320px;border:1px solid rgba(140,240,225,0.3);border-radius:10px;background:#091a18"></iframe><div style="font-size:11.5px;opacity:0.75;margin-top:4px">If the site refuses framing (X-Frame-Options), open directly: ${escT(c.url)}</div>`;
+  }
+  it.anim = { k: "in", t: 0 }; it.el.style.opacity = "0.05";
+  items.push(it);
+  return it;
+}
+
 function applyCmds(cmds) {
   (cmds || []).forEach(c => {
     if (c.a === "clear") {
-      items.forEach(killItem);          // scorched earth — ring included
+      items.filter(k => !k.pinned).forEach(killItem);
     } else if (c.a === "reset") {
       // Jared's law (2026-08-13): reset = the GATHER — board swept,
       // THE RING materializes center stage (the arms-together state);
       // clear = literally everything off, the ring included
       loadTree().then(() => spawnStage(0.5, 0.42));
+    } else if (c.a === "pin_card" || c.a === "unpin_card") {
+      const t = (c.title ? findItem(c.title) : null) || items.find(k => k.id === lastTouchedId) || items[items.length - 1];
+      if (t) {
+        t.pinned = c.a === "pin_card";
+        t.el.classList.toggle("pinned", t.pinned);
+        toast(t.pinned ? "card pinned" : "card unpinned", 1000);
+      }
+    } else if (c.a === "dismiss") {
+      const t = (c.title ? findItem(c.title) : null) || items.find(k => k.id === lastTouchedId);
+      if (t && !t.pinned) killItem(t);
+    } else if (c.a === "prev_page" || c.a === "next_page") {
+      const p = items.filter(k => (k.type === "panel" || k.type === "browser") && k.el.isConnected).pop();
+      if (p && p.body) {
+        const box = p.body.parentElement.clientHeight;
+        const maxS = Math.max(0, p.body.offsetHeight - box + 40);
+        const step = box * 0.75 * (c.a === "next_page" ? 1 : -1);
+        p.sTarget = Math.min(maxS, Math.max(0, (p.scrollY || 0) + step));
+      }
+    } else if (c.a === "save_workspace" && c.name) {
+      saveWorkspace(c.name);
+    } else if (c.a === "load_workspace" && c.name) {
+      loadWorkspace(c.name);
     } else if (c.a === "explode" || c.a === "assemble") {
       // THE EXPLODE verbs (2026-08-14): title-match first, else the
       // freshest model on the board; assemble snaps the flight home
@@ -1213,7 +1560,12 @@ function applyCmds(cmds) {
       items.push(it);
       if (c.open && it.def.file) openPanel(it);
     } else if (c.a === "widget") {
-      summonWidget(c.w || "ring");
+      if (!c.w || c.w === "ring") summonWidget("ring");
+      else makeRichCard(c);
+    } else if (c.a === "markdown" || c.a === "todo" || c.a === "whiteboard" ||
+               c.a === "compare" || c.a === "video" || c.a === "pdf" || c.a === "iframe" ||
+               c.a === "media_ctrl" || c.a === "logs_card" || c.a === "youtube") {
+      makeRichCard(c);
     } else if (c.a === "scroll_note") {
       // the assistant as teleprompter operator: glides the newest note
       const p = items.filter(k => k.type === "panel").pop();
@@ -1314,30 +1666,68 @@ function ringToggle(ring) {
     return { title: o.title || "Notes",
              body: `${v.dirs} folders · ${v.leaves} notes`, orb: i };
   });
+  defs.push({ title: "Settings", body: "theme · sound · gestures", orb: "settings" });
+  defs.push({ title: "Calibrate", body: "fit hand ratios (K)", orb: "calibrate" });
   const side = ring.x < innerWidth / 2 ? 1 : -1;   // bloom toward center
   defs.forEach((def, i) => {
     def.ang = (i - (defs.length - 1) / 2) *
               (defs.length > 3 ? 0.72 : 0.96);     // even fan, any count
     def.side = side;
     const o = makeOrb(def);
-    // the ORBITAL CONSTRAINT in physics() owns their position from
-    // here — spawn at the current target so the bloom lands true
     const R = 200 * (ring.scale || 1) + 130;
-    o.x = ring.x + side * Math.cos(def.ang) * R;
-    o.y = ring.y + Math.sin(def.ang) * R;
+    if (CFG.orbLayout === "grid") {
+      const col = i % 2, row = Math.floor(i / 2);
+      o.x = ring.x + side * (220 + col * 175);
+      o.y = ring.y - 120 + row * 175;
+    } else if (CFG.orbLayout === "bottom") {
+      o.x = innerWidth * 0.2 + i * ((innerWidth * 0.6) / Math.max(1, defs.length - 1));
+      o.y = innerHeight - 130;
+    } else if (CFG.orbLayout === "arc") {
+      const a = -Math.PI * 0.75 + i * (Math.PI * 0.5 / Math.max(1, defs.length - 1));
+      o.x = ring.x + Math.cos(a) * R;
+      o.y = ring.y + Math.sin(a) * R;
+    } else {
+      o.x = ring.x + side * Math.cos(def.ang) * R;
+      o.y = ring.y + Math.sin(def.ang) * R;
+    }
+    if (CFG.faceKeepOut && o.x > innerWidth * 0.35 && o.x < innerWidth * 0.65 &&
+        o.y > innerHeight * 0.16 && o.y < innerHeight * 0.54) {
+      o.x += side * 190;
+    }
     o.anim = { k: "in", t: 0, d: i * 0.07 };       // staggered bloom
     o.el.style.opacity = "0.05";
     items.push(o);
   });
 }
 
-let CFG = { name: "Assistant", orbs: [] };
-let TREES = [], PROPSTREE = null;
+let TREES = [], PROPSTREE = null, PROFILE = null;
+async function loadProfile() {
+  try {
+    const r = await fetch("/profile");
+    if (r.ok) {
+      const p = await r.json();
+      PROFILE = p && p.pinchGap ? p : null;
+    }
+  } catch (e) { PROFILE = null; }
+}
 async function loadTree() {
   // barehands.json drives everything: the ring's name and one orb per
   // configured folder (kind "notes" = a markdown tree, "media" = props)
-  try { const r = await fetch("/config"); if (r.ok) CFG = await r.json(); }
-  catch (e) {}
+  try {
+    const r = await fetch("/config");
+    if (r.ok) {
+      const d = await r.json();
+      CFG.name = d.name || "Assistant";
+      CFG.orbs = d.orbs || [];
+      CFG.gestures = d.gestures || {};
+      CFG.allow_run = !!d.allow_run;
+      CFG.allowed_urls = d.allowed_urls || [];
+      if (d.settings) Object.assign(CFG, d.settings);
+      if (Q.get("sound") === "1") CFG.sound = true;
+      applyCfgVisuals();
+    }
+  } catch (e) {}
+  await loadProfile();
   TREES = [];
   for (let i = 0; i < (CFG.orbs || []).length; i++) {
     TREES[i] = null;
@@ -1607,7 +1997,20 @@ async function startCam(deviceId) {
     .filter(d => d.kind === "videoinput");
   const live = stream.getVideoTracks()[0];
   camIdx = camDevices.findIndex(d => d.label === live.label);
+  live.onended = () => {
+    toast("camera disconnected — reconnecting…", 2500);
+    setTimeout(() => startCam(localStorage.getItem("stage-cam") || null).catch(() => {}), 800);
+  };
   toast(`camera: ${live.label || "default"}`);
+}
+if (navigator.mediaDevices && !navigator.mediaDevices._bhHooked) {
+  navigator.mediaDevices._bhHooked = true;
+  navigator.mediaDevices.addEventListener("devicechange", () => {
+    const t = cam.srcObject && cam.srcObject.getVideoTracks()[0];
+    if (!t || t.readyState === "ended") {
+      startCam(localStorage.getItem("stage-cam") || null).catch(() => {});
+    }
+  });
 }
 
 async function pickInitialCam() {
@@ -1629,11 +2032,222 @@ async function cycleCam() {
   lastVideoTs = -1;
 }
 
+function logEvent(kind, msg) {
+  fetch("/logs", { method: "POST", headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({ kind, msg }) }).catch(() => {});
+}
+async function toggleLogViewer() {
+  const lv = document.getElementById("logview");
+  if (!lv) return;
+  if (lv.style.display === "block") { lv.style.display = "none"; return; }
+  lv.style.display = "block";
+  try {
+    const r = await fetch("/logs");
+    const d = await r.json();
+    lv.textContent = (d.logs || []).slice(-40).reverse()
+      .map(x => `[${x.kind}] ${x.msg}`).join("\n") || "no logs yet";
+  } catch (e) { lv.textContent = "failed to load logs"; }
+}
+
+let CALIB = null;
+const CALIB_STEPS = [
+  { key: "open", label: "STEP 1/4 — OPEN HAND", desc: "Hold your palm open and relaxed toward the camera (5s)…" },
+  { key: "pinch", label: "STEP 2/4 — PINCH (OK SIGN)", desc: "Touch thumb & index together with back 3 fingers extended (5s)…" },
+  { key: "fist", label: "STEP 3/4 — CLOSED FIST", desc: "Close all fingers into a fist (5s)…" },
+  { key: "claw", label: "STEP 4/4 — CLAW POSE", desc: "Curl all fingers into a claw shape (5s)…" }
+];
+function startCalibration() {
+  CALIB = { step: 0, start: performance.now(), dur: 5000,
+            samples: { open: [], pinch: [], fist: [], claw: [] } };
+  document.getElementById("calib-modal").style.display = "block";
+}
+async function resetCalibration() {
+  CALIB = null;
+  PROFILE = null;
+  document.getElementById("calib-modal").style.display = "none";
+  await fetch("/profile", { method: "DELETE" }).catch(() => {});
+  toast("gesture calibration reset to defaults", 2200);
+}
+document.getElementById("calib-reset").onclick = resetCalibration;
+document.getElementById("calib-cancel").onclick = () => {
+  CALIB = null;
+  document.getElementById("calib-modal").style.display = "none";
+};
+
+async function saveSettingsPatch(patch) {
+  Object.assign(CFG, patch);
+  applyCfgVisuals();
+  try {
+    const r = await fetch("/settings", {
+      method: "POST", headers: { "Content-Type": "application/json" },
+      body: JSON.stringify(patch)
+    });
+    if (r.ok) Object.assign(CFG, await r.json());
+  } catch (e) {}
+}
+
+async function refreshWorkspaces() {
+  const sel = document.getElementById("ws-list");
+  if (!sel) return;
+  try {
+    const r = await fetch("/workspaces");
+    const all = r.ok ? await r.json() : {};
+    sel.innerHTML = Object.keys(all).map(n => `<option value="${escT(n)}">${escT(n)}</option>`).join("") || `<option value="">(none saved)</option>`;
+  } catch (e) {}
+}
+async function saveWorkspace(name) {
+  const nm = (name || document.getElementById("ws-name")?.value || "default").trim();
+  if (!nm) return;
+  const snap = items.filter(c => c.el.isConnected && c.type !== "widget" && c.type !== "orb")
+    .map(c => ({ type: c.type, def: c.def, x: c.x, y: c.y, scale: c.scale, pinned: !!c.pinned }));
+  await fetch("/workspaces", {
+    method: "POST", headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({ name: nm, items: snap })
+  });
+  toast(`workspace saved: ${nm}`, 1800);
+  refreshWorkspaces();
+}
+async function loadWorkspace(name) {
+  const nm = (name || document.getElementById("ws-list")?.value || "").trim();
+  if (!nm) return;
+  const r = await fetch("/workspaces");
+  const all = r.ok ? await r.json() : {};
+  const list = all[nm];
+  if (!list) { toast(`workspace not found: ${nm}`); return; }
+  items.filter(c => c.type !== "widget").forEach(killItem);
+  for (const s of list) {
+    let it = null;
+    if (s.type === "card") it = makeCard(s.def);
+    else if (s.type === "img" && s.def?.src) it = makeImage(s.def.src, s.def.title);
+    else if (s.type === "model" && s.def?.src) it = makeModel(s.def.src, s.def.title);
+    else if (s.type === "panel" && s.def?.file) { await openPanel({ def: s.def, x: s.x, y: s.y }); continue; }
+    if (it) {
+      it.x = s.x; it.y = s.y; it.scale = s.scale || 1;
+      if (s.pinned) { it.pinned = true; it.el.classList.add("pinned"); }
+      items.push(it);
+    }
+  }
+  toast(`workspace loaded: ${nm}`, 1800);
+}
+
+function toggleSettings() {
+  const m = document.getElementById("settings-modal");
+  const open = m.style.display === "flex";
+  if (open) { m.style.display = "none"; return; }
+  const b = document.getElementById("set-body");
+  const row = (label, html) => `<label style="display:flex;justify-content:space-between;align-items:center;gap:8px;background:rgba(111,229,214,0.06);padding:7px 10px;border-radius:10px"><span>${label}</span>${html}</label>`;
+  b.innerHTML = [
+    row("Theme", `<select id="s-theme"><option value="dark">Dark</option><option value="light">Light</option></select>`),
+    row("Auto-Contrast", `<input id="s-ac" type="checkbox">`),
+    row("Font Size", `<input id="s-fs" type="range" min="12" max="24" step="1">`),
+    row("Sound FX", `<input id="s-snd" type="checkbox">`),
+    row("Volume", `<input id="s-vol" type="range" min="0" max="1" step="0.05">`),
+    row("Sensitivity", `<input id="s-sens" type="range" min="0.5" max="1.5" step="0.05">`),
+    row("Handedness", `<select id="s-hand"><option value="both">Both</option><option value="right">Right</option><option value="left">Left</option></select>`),
+    row("One-Hand Mode", `<input id="s-1h" type="checkbox">`),
+    row("Dwell-Click", `<input id="s-dw" type="checkbox">`),
+    row("Dwell (ms)", `<input id="s-dwms" type="range" min="400" max="2500" step="100">`),
+    row("Reduced Motion", `<input id="s-rm" type="checkbox">`),
+    row("Orb Layout", `<select id="s-lay"><option value="ring">Ring</option><option value="arc">Arc</option><option value="grid">Grid</option><option value="bottom">Bottom</option></select>`),
+    row("Face Keep-Out", `<input id="s-fko" type="checkbox">`),
+    row("Adaptive Quality", `<input id="s-aq" type="checkbox">`),
+  ].join("");
+  const $ = id => document.getElementById(id);
+  $("s-theme").value = CFG.theme; $("s-theme").onchange = e => saveSettingsPatch({ theme: e.target.value });
+  $("s-ac").checked = CFG.autoContrast; $("s-ac").onchange = e => saveSettingsPatch({ autoContrast: e.target.checked });
+  $("s-fs").value = CFG.fontSize; $("s-fs").onchange = e => saveSettingsPatch({ fontSize: +e.target.value });
+  $("s-snd").checked = CFG.sound; $("s-snd").onchange = e => saveSettingsPatch({ sound: e.target.checked });
+  $("s-vol").value = CFG.volume; $("s-vol").onchange = e => saveSettingsPatch({ volume: +e.target.value });
+  $("s-sens").value = CFG.sensitivity; $("s-sens").onchange = e => saveSettingsPatch({ sensitivity: +e.target.value });
+  $("s-hand").value = CFG.handedness; $("s-hand").onchange = e => saveSettingsPatch({ handedness: e.target.value });
+  $("s-1h").checked = CFG.oneHandMode; $("s-1h").onchange = e => saveSettingsPatch({ oneHandMode: e.target.checked });
+  $("s-dw").checked = CFG.dwellClick; $("s-dw").onchange = e => saveSettingsPatch({ dwellClick: e.target.checked });
+  $("s-dwms").value = CFG.dwellMs; $("s-dwms").onchange = e => saveSettingsPatch({ dwellMs: +e.target.value });
+  $("s-rm").checked = CFG.reducedMotion; $("s-rm").onchange = e => saveSettingsPatch({ reducedMotion: e.target.checked });
+  $("s-lay").value = CFG.orbLayout; $("s-lay").onchange = e => saveSettingsPatch({ orbLayout: e.target.value });
+  $("s-fko").checked = CFG.faceKeepOut; $("s-fko").onchange = e => saveSettingsPatch({ faceKeepOut: e.target.checked });
+  $("s-aq").checked = CFG.adaptiveQuality; $("s-aq").onchange = e => saveSettingsPatch({ adaptiveQuality: e.target.checked });
+  refreshWorkspaces();
+  m.style.display = "flex";
+}
+document.getElementById("set-close").onclick = toggleSettings;
+document.getElementById("ws-save").onclick = () => saveWorkspace();
+document.getElementById("ws-load").onclick = () => loadWorkspace();
+
+function runMappedGesture(name, targetItem) {
+  const m = CFG.gestures && CFG.gestures[name];
+  if (!m) return false;
+  if (typeof m !== "object" || !m.action) {
+    console.error("Invalid gesture mapping for", name, m);
+    logEvent("gesture_map_err", `invalid mapping for ${name}`);
+    return false;
+  }
+  if (m.action === "run") {
+    if (!CFG.allow_run) {
+      toast("custom run action disabled (enable allow_run in barehands.json)", 2000);
+      return true;
+    }
+    fetch("/run", {
+      method: "POST", headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ command: m.command || "" })
+    }).catch(() => {});
+    return true;
+  }
+  applyCmds([{ a: m.action, title: targetItem?.def?.title, ...m }]);
+  return true;
+}
+
+const UNDO_STACK = [], REDO_STACK = [];
+function pushUndo(entry) {
+  UNDO_STACK.push(entry);
+  if (UNDO_STACK.length > 30) UNDO_STACK.shift();
+  REDO_STACK.length = 0;
+}
+function undoBoard() {
+  const u = UNDO_STACK.pop();
+  if (!u) return;
+  REDO_STACK.push(u);
+  if (u.k === "kill") {
+    if (u.type === "card") { const it = makeCard(u.def); it.x = u.x; it.y = u.y; it.scale = u.scale; items.push(it); }
+    else if (u.type === "img" && u.def?.src) { const it = makeImage(u.def.src, u.def.title); it.x = u.x; it.y = u.y; it.scale = u.scale; items.push(it); }
+    else if (u.type === "model" && u.def?.src) { const it = makeModel(u.def.src, u.def.title); it.x = u.x; it.y = u.y; it.scale = u.scale; items.push(it); }
+    toast("undo close", 900);
+  }
+}
+function redoBoard() {
+  const r = REDO_STACK.pop();
+  if (!r) return;
+  UNDO_STACK.push(r);
+  if (r.k === "kill") {
+    const t = items.find(c => c.def?.title === r.def?.title && c.type === r.type);
+    if (t) killItem(t, true);
+    toast("redo", 900);
+  }
+}
+
 addEventListener("keydown", e => {
+  if (e.target && (e.target.tagName === "INPUT" || e.target.tagName === "TEXTAREA")) return;
+  if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === "z") {
+    e.preventDefault();
+    if (e.shiftKey) redoBoard(); else undoBoard();
+    return;
+  }
+  if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === "y") {
+    e.preventDefault(); redoBoard(); return;
+  }
   // live respawn: re-read the notes AND props trees from disk before
   // redrawing — a freshly dropped file appears on a plain R press
   if (e.key === "r" || e.key === "R") loadTree().then(() => spawnStage());
   if (e.key === "d" || e.key === "D") dbg.style.display = dbg.style.display === "block" ? "none" : "block";
+  if (e.key === "l" || e.key === "L") toggleLogViewer();
+  if (e.key === "j" || e.key === "J") { e.preventDefault(); document.getElementById("j-in")?.focus(); }
+  if (e.key === "g" || e.key === "G") snapDeck();
+  if (e.key === "v" || e.key === "V") {
+    const t = items.find(k => k.id === lastTouchedId) || items[items.length - 1];
+    if (t) { t.spin360 = !t.spin360; toast(t.spin360 ? "360° spin ON" : "360° spin OFF", 1000); }
+  }
+  if (e.key === "s" || e.key === "S") toggleSettings();
+  if (e.key === "k" || e.key === "K") startCalibration();
   if (e.key === "c" || e.key === "C") cycleCam();
   if (e.key === "p" || e.key === "P") {
     SAMPLER = { until: performance.now() + 4000, r: [], h8: [], h12: [], h16: [], h20: [], s: [], a: [] };
@@ -1652,6 +2266,20 @@ function toScreen(lm) {
 let lastClearT = 0, lastResetT = 0;   // clear/reset cooldowns (wipe + clap)
 const clap = { hist: [] };            // inter-hand distance samples (v3)
 
+// One-Euro adaptive low-pass filter: steady when still, low-lag on fast flicks
+function oneEuroAlpha(cutoff, dt) {
+  const tau = 1 / (2 * Math.PI * cutoff);
+  return 1 / (1 + tau / Math.max(dt, 1e-4));
+}
+function oneEuroStep(f, x, dt, minCutoff = 1.8, beta = 0.008, dCutoff = 1.0) {
+  if (!f || f.x == null) return { x, dx: 0 };
+  const dx = (x - f.x) / Math.max(dt, 1e-4);
+  const edx = (f.dx || 0) + oneEuroAlpha(dCutoff, dt) * (dx - (f.dx || 0));
+  const cutoff = minCutoff + beta * Math.abs(edx);
+  const nx = f.x + oneEuroAlpha(cutoff, dt) * (x - f.x);
+  return { x: nx, dx: edx };
+}
+
 function getCursor(i) {
   if (!cursors[i]) {
     const el = document.createElement("div");
@@ -1659,7 +2287,9 @@ function getCursor(i) {
     el.innerHTML = `<div class="dwell" style="--p:0"></div>`;
     document.body.appendChild(el);
     cursors[i] = { el, ring: el.querySelector(".dwell"), x: innerWidth / 2,
-                   y: innerHeight / 2, pinched: false, history: [],
+                   y: innerHeight / 2, fx: null, fy: null,
+                   lastSeenT: performance.now(),
+                   pinched: false, history: [],
                    palmOpen: false, softOpen: false, lastOpenT: 0,
                    lastSoftT: 0, wipe: null,
                    pinchT: 0, ghost: false };
@@ -1801,7 +2431,7 @@ function endGrab(c, i, cur) {
       const tMs = performance.now() - (cur.grabT || 0);
       const tTrav = Math.hypot(cur.x - (c.tapX || cur.x),
                                cur.y - (c.tapY || cur.y));
-      if (tMs < 300 && tTrav < 26) openPanel(c);
+      if (tMs < 380 && tTrav < 32) openPanel(c);
     }
     // GESTURE v3.1 (2026-08-14, the crush is DEAD — "that is happening
     // too naturally"): THE TAP IS SYMMETRIC — tap opens closed things,
@@ -1815,7 +2445,7 @@ function endGrab(c, i, cur) {
       const xMs = performance.now() - (cur.grabT || 0);
       const xTrav = Math.hypot(cur.x - (c.tapX || cur.x),
                                cur.y - (c.tapY || cur.y));
-      if (xMs < 300 && xTrav < 26) killItem(c);
+      if (xMs < 380 && xTrav < 32) killItem(c);
     }
     // PHASE 2 quick-tap releases: the RING toggles its orbital bloom;
     // an ORB grows into its browser pane (same discrimination gate as
@@ -1824,14 +2454,16 @@ function endGrab(c, i, cur) {
       const qMs = performance.now() - (cur.grabT || 0);
       const qTr = Math.hypot(cur.x - (c.tapX ?? cur.x),
                              cur.y - (c.tapY ?? cur.y));
-      if (qMs < 350 && qTr < 24) {
+      if (qMs < 400 && qTr < 30) {
         if (c.type === "widget" && c.def.w === "ring" &&
             c.mode === "move") {
           const sc = RINGS.get(c.id);
           if (sc) sc.tapT = Date.now() / 1000;   // the ring's tap pulse
           ringToggle(c);
         } else if (c.type === "orb") {
-          openBrowser(c.def.orb, c.x, c.y);
+          if (c.def.orb === "settings") toggleSettings();
+          else if (c.def.orb === "calibrate") startCalibration();
+          else openBrowser(c.def.orb, c.x, c.y);
         }
       }
     }
@@ -1889,7 +2521,9 @@ function endGrab(c, i, cur) {
           } else if ((c.type !== "panel" && c.type !== "browser") ||
               c.mode !== "scroll" ||
               Math.abs(vx) > Math.abs(vy) * 1.2) {
-            c.vx = vx; c.vy = vy; c.flying = true; flung = true;
+            c.vx = vx; c.vy = vy; c.flying = !CFG.reducedMotion; flung = true;
+            c.el.classList.add("throwing");
+            setTimeout(() => c.el.classList.remove("throwing"), 260);
           }
         }
       }
@@ -1902,10 +2536,14 @@ function endGrab(c, i, cur) {
   }
 }
 
-function killItem(c) {
+function killItem(c, force = false) {
+  if (c.pinned && !force) return;
   // graceful exit: recede into the screen (scale down + fade), then die —
   // the z-axis illusion (Jared's ask, v10). Replaces every instant remove.
   if (!c.el.isConnected || (c.anim && c.anim.k === "out")) return;
+  if (c.type === "card" || c.type === "img" || c.type === "model") {
+    pushUndo({ k: "kill", type: c.type, def: c.def, x: c.x, y: c.y, scale: c.scale });
+  }
   c.grabbedBy = [];
   c.el.classList.remove("grabbed");
   c.flying = false;
@@ -2033,6 +2671,9 @@ function physics(dt) {
         setTimeout(() => c.el.remove(), 300);
       }
     }
+    if (c.spin360 && !(c.grabbedBy.length && c.mode === "rotate")) {
+      c.ry = (c.ry || 0) + 0.9 * dt;
+    }
     if (c.type === "model" && !(c.grabbedBy.length &&
         (c.mode === "rotate" || c.mode === "stretch"))) {
       // Build 1: spin momentum decays toward the stately idle turn —
@@ -2055,14 +2696,50 @@ function physics(dt) {
   });
 }
 
+// Mouse/trackpad 360° 3D orbit (Right-drag or Shift+drag on any item)
+let mOrbit = null;
+BEHIND.addEventListener("contextmenu", e => e.preventDefault());
+BEHIND.addEventListener("pointerdown", e => {
+  if (e.button !== 2 && !e.shiftKey) return;
+  const hit = hitTest({ x: e.clientX, y: e.clientY });
+  if (!hit) return;
+  e.preventDefault();
+  lastTouchedId = hit.id;
+  mOrbit = { item: hit, x0: e.clientX, y0: e.clientY, rx0: hit.rx || 0, ry0: hit.ry || 0 };
+});
+addEventListener("pointermove", e => {
+  if (!mOrbit) return;
+  const it = mOrbit.item;
+  it.ry = mOrbit.ry0 + (e.clientX - mOrbit.x0) * 0.012;
+  const nx = mOrbit.rx0 + (e.clientY - mOrbit.y0) * 0.012;
+  it.rx = it.type === "model" ? nx : Math.max(-1.45, Math.min(1.45, nx));
+});
+addEventListener("pointerup", () => { mOrbit = null; });
+
 async function boot() {
+  // Verify server is reachable first
+  try {
+    const ping = await fetch("/config");
+    if (!ping.ok) throw new Error("Server returned " + ping.status);
+  } catch (e) {
+    const err = new Error("Cannot reach barehands server at " + location.origin);
+    err.name = "ServerUnreachable";
+    throw err;
+  }
   await pickInitialCam();
-  const vision = await FilesetResolver.forVisionTasks(
-    "https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@0.10.14/wasm");
+  const hasLocalWasm = await fetch("/vendor/mediapipe/wasm/vision_wasm_internal.wasm", { method: "HEAD" })
+    .then(r => r.ok).catch(() => false);
+  const wasmRoot = hasLocalWasm
+    ? "/vendor/mediapipe/wasm"
+    : "https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@0.10.14/wasm";
+  const hasLocalModel = await fetch("/vendor/mediapipe/hand_landmarker.task", { method: "HEAD" })
+    .then(r => r.ok).catch(() => false);
+  const modelPath = hasLocalModel
+    ? "/vendor/mediapipe/hand_landmarker.task"
+    : "https://storage.googleapis.com/mediapipe-models/hand_landmarker/hand_landmarker/float16/1/hand_landmarker.task";
+  const vision = await FilesetResolver.forVisionTasks(wasmRoot);
   landmarker = await HandLandmarker.createFromOptions(vision, {
-    baseOptions: { modelAssetPath:
-      "https://storage.googleapis.com/mediapipe-models/hand_landmarker/hand_landmarker/float16/1/hand_landmarker.task",
-      delegate: "GPU" },
+    baseOptions: { modelAssetPath: modelPath, delegate: "GPU" },
     numHands: 2, runningMode: "VIDEO",
     // phantom-hand filter (a real-room catch: debug showed a hand with
     // none in frame — a busy background is full of hand-shaped clutter
@@ -2070,27 +2747,69 @@ async function boot() {
     // and false-trigger gestures). 0.65 helped but the ghost
     // survived → 0.7. Ease back toward 0.65 if real-hand pickup ever
     // feels laggy; past 0.75 real tracking suffers.
-    minHandDetectionConfidence: 0.7,
-    // v3.9.9 (his blur diagnosis: fast hands smear and get DROPPED,
-    // and re-acquisition eats the frames that felt like grab-lag):
-    // KEEP-tracking eased to 0.5 so a latched hand rides through blur;
-    // fresh DETECTION stays 0.7 — the busy-background ghost wall holds.
-    minHandPresenceConfidence: 0.5 });
+    minHandDetectionConfidence: 0.65,
+    minHandPresenceConfidence: 0.5,
+    minTrackingConfidence: 0.5 });
   document.getElementById("boot").remove();
   await loadTree();
   spawnStage();
   toast("barehands v1.0", 2000);  // build fingerprint
-  let lastT = performance.now();
+  let lastT = performance.now(), detMs = 0, skipTick = 0, lowFpsSince = 0, skipMode = false;
 
   function frame(now) {
     const dt = Math.min((now - lastT) / 1000, 0.05); lastT = now;
+    if (document.hidden) { requestAnimationFrame(frame); return; }
     if (cam.currentTime !== lastVideoTs) {
       lastVideoTs = cam.currentTime;
+      if (CFG.adaptiveQuality) {
+        if (fps > 0 && fps < 18) {
+          if (!lowFpsSince) lowFpsSince = now;
+          else if (now - lowFpsSince > 3000 && !skipMode) {
+            skipMode = true; toast("adaptive quality: stepping down tracking rate", 2000);
+          }
+        } else { lowFpsSince = 0; if (fps >= 24) skipMode = false; }
+      } else { skipMode = false; }
+      if (skipMode && (++skipTick & 1)) {
+        physics(dt); requestAnimationFrame(frame); return;
+      }
+      const tDet0 = performance.now();
       const res = landmarker.detectForVideo(cam, now);
+      detMs = performance.now() - tDet0;
       const seen = new Set();
-      (res.landmarks || []).forEach((lms, i) => {
+      let laserOn = false;
+      // Match each detected hand to the nearest existing cursor so Left/Right
+      // never swap indices when MediaPipe reorders detections.
+      const rawHands = (res.landmarks || []).filter((lms, idx) => {
+        if (CFG.handedness === "both") return true;
+        const hName = (res.handedness?.[idx]?.[0]?.categoryName || "").toLowerCase();
+        return !hName || hName === CFG.handedness;
+      });
+      const usedIds = new Set();
+      const activeIds = Object.keys(cursors).map(Number);
+      const handAssign = rawHands.map(lms => {
+        const tip = toScreen(lms[8]), thumb = toScreen(lms[4]);
+        const px = (tip.x + thumb.x) / 2, py = (tip.y + thumb.y) / 2;
+        let bestId = -1, bestD = Infinity;
+        for (const id of activeIds) {
+          if (usedIds.has(id)) continue;
+          const d = Math.hypot(px - cursors[id].x, py - cursors[id].y);
+          if (d < bestD && d < 280) { bestD = d; bestId = id; }
+        }
+        if (bestId >= 0) usedIds.add(bestId);
+        return { lms, id: bestId };
+      });
+      let nextId = 0;
+      for (const h of handAssign) {
+        if (h.id < 0) {
+          while (usedIds.has(nextId)) nextId++;
+          h.id = nextId;
+          usedIds.add(nextId);
+        }
+      }
+      handAssign.forEach(({ lms, id: i }) => {
         seen.add(i);
         const cur = getCursor(i);
+        cur.lastSeenT = now;
         const tip = toScreen(lms[8]), thumb = toScreen(lms[4]);
         const span = Math.hypot(lms[0].x - lms[9].x, lms[0].y - lms[9].y);
         // v3.9.3: palm-axis upness (1 = fingers straight up) — the clap
@@ -2100,9 +2819,13 @@ async function boot() {
         cur.wristX = _w.x; cur.wristY = _w.y;   // v3.9.7: the prayer read
         cur.mcpX = _m.x; cur.mcpY = _m.y;
         const gap = Math.hypot(lms[4].x - lms[8].x, lms[4].y - lms[8].y);
-        const ratio = span > 0 ? gap / span : 1;
+        const rawRatio = span > 0 ? gap / span : 1;
+        cur.ratioEma = cur.ratioEma == null ? rawRatio : cur.ratioEma * 0.55 + rawRatio * 0.45;
+        const ratio = cur.ratioEma;
         const px = (tip.x + thumb.x) / 2, py = (tip.y + thumb.y) / 2;
-        cur.x += (px - cur.x) * 0.45; cur.y += (py - cur.y) * 0.45;
+        cur.fx = oneEuroStep(cur.fx, px, dt);
+        cur.fy = oneEuroStep(cur.fy, py, dt);
+        cur.x = cur.fx.x; cur.y = cur.fy.x;
         cur.history.push({ x: cur.x, y: cur.y, t: now });
         if (cur.history.length > 10) cur.history.shift();   // v3.6: peak-fling window
 
@@ -2162,7 +2885,8 @@ async function boot() {
         // signature admits — contrast (frontal) OR far-thumb (profile).
         // Every correct sample passes at least one; every impostor
         // sampled passes neither.
-        const okBack = (backMean - f8v > 0.18 && backMean > 1.30) ||
+        const pinchContrast = PROFILE?.pinchContrast ?? 0.18;
+        const okBack = (backMean - f8v > pinchContrast && backMean > 1.30) ||
                        (aspect < 2.0 && tRel > 0.95);
         // v3.8.3 (his tap report: drag fixed, tap still flaky) — the
         // EMA charged too slow for a snap-tap (~6 frames): rate up to
@@ -2233,9 +2957,11 @@ async function boot() {
         // v3.9.32 (his final pinch sample: perfect signature, gap
         // 0.22-0.30 vs the 0.22 frontal ceiling): frontal eased to
         // 0.32 — the contrast law carries the touch duty.
+        const pinchGapF = (PROFILE?.pinchGap ?? 0.32) * (CFG.sensitivity || 1.0);
+        const pinchGapP = Math.max(pinchGapF, 0.38) * (CFG.sensitivity || 1.0);
         cur.pinched = handGarbage ? false
                     : wasPinched ? !relOk
-                                 : ratio < (aspect < 2.0 ? 0.38 : 0.32) &&
+                                 : ratio < (aspect < 2.0 ? pinchGapP : pinchGapF) &&
                                    (okNow || cur.okEma > 0.55 || holdingI);
         // v3.9.15 — PINCH PROBATION (his fold-through catch: closing a
         // hand into a curl passes THROUGH a lawful OK-sign for two
@@ -2549,6 +3275,44 @@ async function boot() {
               SAMPLER = null;
             }
           }
+          if (CALIB && i === 0) {
+            const st = CALIB_STEPS[CALIB.step];
+            const elp = now - CALIB.start;
+            document.getElementById("calib-title").textContent = st.label;
+            document.getElementById("calib-desc").textContent = st.desc;
+            document.getElementById("calib-bar").style.width = Math.min(100, (elp / CALIB.dur) * 100) + "%";
+            if (elp < CALIB.dur) {
+              CALIB.samples[st.key].push({ r: ratio, c12, contrast: backMean - f8v });
+            } else if (CALIB.step + 1 < CALIB_STEPS.length) {
+              CALIB.step++;
+              CALIB.start = now;
+            } else {
+              const med = (arr, k, fb) => {
+                if (!arr.length) return fb;
+                const s = arr.map(x => x[k]).sort((a, b) => a - b);
+                return s[Math.floor(s.length / 2)];
+              };
+              const sO = CALIB.samples.open, sP = CALIB.samples.pinch;
+              const sF = CALIB.samples.fist, sC = CALIB.samples.claw;
+              const pGap = Math.min(0.42, Math.max(0.24, med(sP, "r", 0.24) + 0.08));
+              const pCon = Math.min(0.32, Math.max(0.10, (med(sP, "contrast", 0.28) + med(sF, "contrast", 0.06)) / 2));
+              const cMouth = Math.min(0.65, Math.max(0.35, (med(sC, "r", 0.65) + med(sF, "r", 0.25)) / 2));
+              const cCurl = Math.min(0.60, Math.max(0.20, (med(sC, "c12", 0.04) + med(sO, "c12", 0.85)) / 2));
+              PROFILE = {
+                pinchGap: +pGap.toFixed(3),
+                pinchContrast: +pCon.toFixed(3),
+                clawMouth: +cMouth.toFixed(3),
+                clawCurl: +cCurl.toFixed(3)
+              };
+              fetch("/profile", {
+                method: "POST", headers: { "Content-Type": "application/json" },
+                body: JSON.stringify(PROFILE)
+              }).catch(() => {});
+              CALIB = null;
+              document.getElementById("calib-modal").style.display = "none";
+              toast(`calibrated: pinch ${PROFILE.pinchGap}, contrast ${PROFILE.pinchContrast}`, 3500);
+            }
+          }
           const unlight = () => {
             const t = items.find(k => k.id === fp.tId);
             if (t && !t.grabbedBy.length) { t.jx = t.jy = 0; t.hch = 0; }
@@ -2707,13 +3471,11 @@ async function boot() {
             // Build 1: orbit — hand X spins yaw, hand Y tilts pitch.
             // GLASS ERA: UI panes clamp yaw too (past ~90° the text
             // mirrors); models keep the free spin + release momentum
-            const ROT = 0.012;
-            let ny = held.rot0y + (cur.x - held.grabX0) * ROT;
-            if (held.type !== "model")
-              ny = Math.max(-1.2, Math.min(1.2, ny));
+            const ROT = 0.014;
+            const ny = held.rot0y + (cur.x - held.grabX0) * ROT;
             held.ry = ny;
-            held.rx = Math.max(-1.2, Math.min(1.2,
-              held.rot0x + (cur.y - held.grabY0) * ROT));
+            const nx = held.rot0x + (cur.y - held.grabY0) * ROT;
+            held.rx = held.type === "model" ? nx : Math.max(-1.45, Math.min(1.45, nx));
             if (held.type === "model") {
               const rh = cur.history;
               if (rh.length >= 2) {
@@ -2730,11 +3492,11 @@ async function boot() {
             // v3: latch demands genuine stillness (80→45px) so a
             // mid-drag hesitation can't trip 3D mode uninvited
             const mdrift = Math.hypot(cur.x - held.holdX, cur.y - held.holdY);
-            if (mdrift > 45) {
+            if (mdrift > 60) {
               held.holdX = cur.x; held.holdY = cur.y;
               held.holdT = performance.now(); held.hch = 0;
             } else {
-              const mp = Math.min((performance.now() - held.holdT) / 1000, 1);
+              const mp = Math.min((performance.now() - held.holdT) / 750, 1);
               held.hch = mp;
               if (mp >= 1) {               // LATCHED: 3D rotate
                 held.mode = "rotate";
@@ -2750,12 +3512,135 @@ async function boot() {
 
         }
         if (dbg.style.display === "block")
-          dbg.textContent = `mode ${MODE}\nfps ${fps}\nhands ${res.landmarks.length}` +
+          dbg.textContent = `mode ${MODE}\nfps ${fps} (${detMs.toFixed(1)}ms${skipMode ? " AQ" : ""})\nhands ${res.landmarks.length}` +
             `\npinch ${ratio.toFixed(2)} ${cur.pinched ? "CLOSED" : "open"}` +
             `\npalm ${cur.palmOpen ? "OPEN" : "-"}${cur.fpSplay ? " CLAW" : ""} pull ph${cur.fp ? cur.fp.ph : 0}` +
-            `\n${cur.fpDbg || ""}` + (SAMPLED ? `\n${SAMPLED}` : "");
+            `\n${cur.fpDbg || ""}` + (cur.gestDbg ? `\n${cur.gestDbg}` : "") + (SAMPLED ? `\n${SAMPLED}` : "");
+
+        // ---- 1.3 NEW GESTURES & 1.4 DWELL-CLICK ----
+        const gm = CFG.gestureModules || {};
+        const gTags = [];
+        // Laser pointer (index only extended) + mid-air whiteboard drawing
+        const isPoint = extArr[0] && !extArr[1] && !extArr[2] && !extArr[3] && !cur.pinched;
+        if (gm.laserPoint !== false && isPoint) {
+          laserOn = true;
+          const ld = document.getElementById("laser-dot");
+          if (ld) { ld.style.display = "block"; ld.style.left = tip.x + "px"; ld.style.top = tip.y + "px"; }
+          items.forEach(it => { if (it.wbDraw) it.wbDraw(tip.x, tip.y, true); });
+          gTags.push("POINT");
+        } else {
+          items.forEach(it => { if (it.wbDraw) it.wbDraw(0, 0, false); });
+        }
+        // Open-hand swipe left/right -> prev_page / next_page
+        if (gm.swipe !== false && cur.palmOpen && !cur.pinched && cur.history.length >= 4 && now - (cur.swipeT || 0) > 650) {
+          const hA = cur.history[0], hB = cur.history[cur.history.length - 1];
+          const sdt = (hB.t - hA.t) / 1000;
+          const vx = sdt > 0 ? (hB.x - hA.x) / sdt : 0, vy = sdt > 0 ? (hB.y - hA.y) / sdt : 0;
+          if (Math.abs(vx) > 950 && Math.abs(vx) > Math.abs(vy) * 2.2) {
+            cur.swipeT = now;
+            const dir = vx > 0 ? "swipe_right" : "swipe_left";
+            if (!runMappedGesture(dir, hitTest(cur))) {
+              applyCmds([{ a: vx > 0 ? "next_page" : "prev_page" }]);
+            }
+            gTags.push(dir.toUpperCase());
+          }
+        }
+        // Fist hold -> pin/unpin hovered card
+        const isFist = extFingers === 0 && ratio < 0.45 && !holdingI;
+        if (gm.fistHold !== false && isFist && hspd < 160) {
+          const ht = hitTest(cur);
+          if (ht && ht.type !== "widget" && ht.type !== "orb") {
+            if (!cur.fistT) cur.fistT = now;
+            if (now - cur.fistT > 900) {
+              cur.fistT = now + 2000;
+              if (!runMappedGesture("fist_hold", ht)) {
+                applyCmds([{ a: ht.pinned ? "unpin_card" : "pin_card", title: ht.def?.title }]);
+              }
+              gTags.push("PIN");
+            }
+          } else cur.fistT = 0;
+        } else cur.fistT = 0;
+        // Palm up -> dismiss hovered card
+        if (gm.palmUp !== false && cur.palmOpen && cur.handUp > 0.85 && hspd < 160 && !cur.pinched) {
+          const ht = hitTest(cur);
+          if (ht && ht.type !== "widget" && ht.type !== "orb" && !ht.pinned) {
+            if (!cur.palmUpT) cur.palmUpT = now;
+            if (now - cur.palmUpT > 800) {
+              cur.palmUpT = now + 2000;
+              if (!runMappedGesture("palm_up", ht)) killItem(ht);
+              gTags.push("DISMISS");
+            }
+          } else cur.palmUpT = 0;
+        } else cur.palmUpT = 0;
+        // One-hand pinch-zoom (two-finger spread when enabled or oneHandMode)
+        const isTwoFinger = extArr[0] && extArr[1] && !extArr[2] && !extArr[3] && !cur.pinched;
+        if ((gm.pinchZoom !== false || CFG.oneHandMode) && isTwoFinger) {
+          const zt = hitTest(cur) || items.find(k => k.id === lastTouchedId);
+          if (zt && zt.type !== "widget" && zt.type !== "orb") {
+            if (!cur.zoomRef) cur.zoomRef = { r: ratio, s: zt.scale };
+            else zt.scale = Math.min(6, Math.max(0.25, cur.zoomRef.s * (ratio / Math.max(0.15, cur.zoomRef.r))));
+            gTags.push("1H-ZOOM");
+          }
+        } else cur.zoomRef = null;
+        // Dwell-click accessibility
+        if (CFG.dwellClick && !cur.pinched && hspd < 90) {
+          const dtgt = hitTest(cur);
+          if (dtgt) {
+            if (cur.dwellId !== dtgt.id) { cur.dwellId = dtgt.id; cur.dwellT = now; }
+            const dp = Math.min(1, (now - cur.dwellT) / (CFG.dwellMs || 1000));
+            cur.ring.style.setProperty("--p", dp.toFixed(2));
+            if (dp >= 1) {
+              cur.dwellT = now + 1200;
+              if (dtgt.type === "widget" && dtgt.def?.w === "ring") ringToggle(dtgt);
+              else if (dtgt.type === "orb") {
+                if (dtgt.def.orb === "settings") toggleSettings();
+                else if (dtgt.def.orb === "calibrate") startCalibration();
+                else openBrowser(dtgt.def.orb, dtgt.x, dtgt.y);
+              } else if (dtgt.type === "card" && dtgt.def?.file) openPanel(dtgt);
+              else if (dtgt.type === "browser") browserTap(dtgt, cur);
+              gTags.push("DWELL");
+            }
+          } else { cur.dwellId = null; cur.ring.style.setProperty("--p", "0"); }
+        } else if (CFG.dwellClick) {
+          cur.dwellId = null; cur.ring.style.setProperty("--p", "0");
+        }
+        cur.gestDbg = gTags.join(" · ");
       });
-      Object.keys(cursors).map(Number).forEach(i => { if (!seen.has(i)) dropCursor(i); });
+      if (!laserOn) {
+        const ld = document.getElementById("laser-dot");
+        if (ld) ld.style.display = "none";
+      }
+      Object.keys(cursors).map(Number).forEach(i => {
+        if (!seen.has(i) && now - (cursors[i].lastSeenT || 0) > 90) dropCursor(i);
+      });
+      // Hover visual highlight + cursor hovering state
+      const hoveredSet = new Set();
+      Object.values(cursors).forEach(c => {
+        const hItem = !c.pinched ? hitTest(c) : null;
+        c.el.classList.toggle("hovering", !!hItem);
+        if (hItem) hoveredSet.add(hItem);
+      });
+      items.forEach(it => it.el.classList.toggle("hovered", hoveredSet.has(it)));
+      // Auto-contrast: sample camera brightness every 500ms
+      if (CFG.autoContrast && CFG.theme !== "light" &&
+          !document.body.classList.contains("on-air") &&
+          !document.body.classList.contains("keybg") &&
+          now - (frame._lumaT || 0) > 500) {
+        frame._lumaT = now;
+        try {
+          if (!frame._lumaC) {
+            frame._lumaC = document.createElement("canvas");
+            frame._lumaC.width = 16; frame._lumaC.height = 16;
+            frame._lumaCtx = frame._lumaC.getContext("2d", { willReadFrequently: true });
+          }
+          frame._lumaCtx.drawImage(cam, 0, 0, 16, 16);
+          const d = frame._lumaCtx.getImageData(0, 0, 16, 16).data;
+          let sum = 0;
+          for (let p = 0; p < d.length; p += 4)
+            sum += 0.2126 * d[p] + 0.7152 * d[p + 1] + 0.0722 * d[p + 2];
+          document.body.classList.toggle("bright-bg", sum / 256 > 150);
+        } catch (e) {}
+      }
 
       // ---- GESTURE v3.9: THE DELIBERATE CLAP (Jared, after false
       // resets kept wiping his pinch tests: "that reset needs to be
@@ -3134,7 +4019,118 @@ async function renderLoop() {
   requestAnimationFrame(renderLoop);
 }
 
+function snapDeck() {
+  const ring = items.find(k => k.type === "widget" && k.def?.w === "ring");
+  const cx = ring ? ring.x : innerWidth * 0.5, cy = ring ? ring.y : innerHeight * 0.44;
+  const deck = items.filter(k => k.el.isConnected && k.type !== "widget" && k.type !== "orb");
+  if (!deck.length) return;
+  const R = Math.min(innerWidth, innerHeight) * 0.34;
+  deck.forEach((c, idx) => {
+    const a = -Math.PI * 0.8 + (deck.length > 1 ? idx * (Math.PI * 0.6 / (deck.length - 1)) : Math.PI * 0.3);
+    c.flying = false;
+    c.x = Math.min(innerWidth - 160, Math.max(160, cx + Math.cos(a) * R));
+    c.y = Math.min(innerHeight - 120, Math.max(110, cy + Math.sin(a) * R));
+  });
+  toast(`snapped ${deck.length} item(s) to command deck`, 1200);
+}
+
+let TTS_ON = false, _waveTimer = null;
+function speakJarvis(text) {
+  if (!TTS_ON || !window.speechSynthesis || !text) return;
+  try {
+    window.speechSynthesis.cancel();
+    const u = new SpeechSynthesisUtterance(text);
+    u.rate = 1.05;
+    u.onstart = () => {
+      clearInterval(_waveTimer);
+      _waveTimer = setInterval(() => {
+        const samples = Array.from({ length: 64 }, () => +(0.15 + Math.random() * 0.75).toFixed(2));
+        fetch("/wave", { method: "POST", headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ samples }) }).catch(() => {});
+      }, 90);
+    };
+    const stopWave = () => {
+      clearInterval(_waveTimer);
+      fetch("/wave", { method: "POST", headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ samples: [] }) }).catch(() => {});
+    };
+    u.onend = stopWave; u.onerror = stopWave;
+    window.speechSynthesis.speak(u);
+  } catch (e) {}
+}
+
+async function askJarvis(text) {
+  const q = (text || "").trim();
+  if (!q) return;
+  const ctxItem = items.find(k => k.id === lastTouchedId) || items.filter(k => k.type !== "widget").pop();
+  const context = ctxItem ? `${ctxItem.def?.title || ctxItem.type}: ${(ctxItem.def?.body || "").slice(0, 240)}` : "";
+  try {
+    const r = await fetch("/jarvis/ask", {
+      method: "POST", headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ text: q, context })
+    });
+    const d = await r.json();
+    if (d.reply) { toast(d.reply, 2600); speakJarvis(d.reply); }
+    else if (d.error) toast(d.error, 2600);
+  } catch (e) { toast("jarvis bridge unavailable", 2000); }
+}
+const jTts = document.getElementById("j-tts");
+if (jTts) {
+  jTts.onclick = () => {
+    TTS_ON = !TTS_ON;
+    jTts.textContent = TTS_ON ? "TTS:On" : "TTS:Off";
+    jTts.style.background = TTS_ON ? "rgba(111,229,214,0.28)" : "rgba(111,229,214,0.08)";
+  };
+}
+const jIn = document.getElementById("j-in");
+const jSend = document.getElementById("j-send");
+const jMic = document.getElementById("j-mic");
+if (jIn && jSend) {
+  jSend.onclick = () => { askJarvis(jIn.value); jIn.value = ""; jIn.blur(); };
+  jIn.addEventListener("keydown", e => {
+    if (e.key === "Enter") { askJarvis(jIn.value); jIn.value = ""; jIn.blur(); }
+    if (e.key === "Escape") jIn.blur();
+  });
+}
+if (jMic) {
+  const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
+  jMic.onclick = () => {
+    if (!SR) { toast("Web Speech API unavailable in this browser"); return; }
+    const rec = new SR();
+    rec.lang = "en-US"; rec.interimResults = false;
+    jMic.textContent = "Listening…";
+    rec.onresult = ev => {
+      const txt = ev.results?.[0]?.[0]?.transcript || "";
+      if (txt) askJarvis(txt);
+    };
+    rec.onend = () => { jMic.textContent = "Mic"; };
+    rec.onerror = () => { jMic.textContent = "Mic"; toast("mic error", 1500); };
+    rec.start();
+  };
+}
+document.querySelectorAll("#widget-dock button").forEach(btn => {
+  btn.onclick = () => {
+    const a = btn.dataset.act;
+    if (a === "youtube") applyCmds([{ a: "youtube", title: "YouTube" }]);
+    else if (a === "holo_model") applyCmds([{ a: "add_img", src: "/media/holo/jarvis-core.gltf", title: "JARVIS Core" }]);
+    else if (a === "holo_view") {
+      const on = document.body.classList.toggle("holo-view");
+      btn.classList.toggle("on", on);
+      toast(on ? "Hologram View ON" : "Hologram View OFF", 1200);
+    }
+    else if (a === "clock") applyCmds([{ a: "widget", w: "clock", title: "Clock" }]);
+    else if (a === "timer") applyCmds([{ a: "widget", w: "timer", title: "Timer", seconds: 60 }]);
+    else if (a === "sys") applyCmds([{ a: "widget", w: "sys", title: "System" }]);
+    else if (a === "media") applyCmds([{ a: "media_ctrl", title: "Media Controls" }]);
+    else if (a === "whiteboard") applyCmds([{ a: "whiteboard", title: "Whiteboard" }]);
+    else if (a === "logs") applyCmds([{ a: "logs_card", title: "Live Logs" }]);
+  };
+});
 if (ROLE === "render") {
+  const jb = document.getElementById("jarvis-bar");
+  if (jb) jb.remove();
+  const wd = document.getElementById("widget-dock");
+  if (wd) wd.remove();
   document.body.classList.add("overlay");
   document.body.classList.add("on-air");
   if (SS > 1) document.body.style.zoom = SS;   // the 2x render raster
@@ -3148,8 +4144,27 @@ if (ROLE === "render") {
   renderLoop();
 } else {
   boot().catch(e => {
-    document.getElementById("boot").innerHTML =
-      `STAGE FAILED TO BOOT<br><span style="color:#ff6666;font-size:13px">${e.message}</span>`;
+    const b = document.getElementById("boot");
+    if (!b) return;
+    let title = "STAGE FAILED TO BOOT", tip = e.message || String(e);
+    if (e.name === "NotAllowedError" || /permission/i.test(tip)) {
+      title = "CAMERA PERMISSION DENIED";
+      tip = "Click the camera icon in Chrome's address bar to allow webcam access, then click Retry.";
+    } else if (e.name === "NotFoundError" || /not found|no camera/i.test(tip)) {
+      title = "NO CAMERA FOUND";
+      tip = "Connect a webcam and click Retry (or press C once booted to switch cameras).";
+    } else if (e.name === "NotReadableError" || e.name === "AbortError" || /in use/i.test(tip)) {
+      title = "CAMERA IN USE";
+      tip = "Another app or browser tab is using your webcam. Close it or switch cameras, then click Retry.";
+    } else if (e.name === "ServerUnreachable") {
+      title = "SERVER UNREACHABLE";
+      tip = "Start server.py (or run.bat on Windows) in the barehands folder, then click Retry.";
+    }
+    b.innerHTML = `<div style="max-width:520px;padding:24px">` +
+      `<div style="font-size:20px;letter-spacing:.14em;color:#ff8a8a;margin-bottom:12px">${title}</div>` +
+      `<div style="color:#c9ebe4;font-size:13.5px;line-height:1.55;margin-bottom:18px">${tip}</div>` +
+      `<button onclick="location.reload()" style="background:rgba(111,229,214,0.18);border:1.5px solid #8ff0e4;color:#ecfffa;padding:8px 20px;border-radius:999px;font:13px 'SF Mono',Menlo,monospace;cursor:pointer">Retry</button>` +
+      `</div>`;
   });
 }
 </script>
